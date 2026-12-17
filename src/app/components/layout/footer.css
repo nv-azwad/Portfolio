@@ -1,0 +1,54 @@
+/* The footer: the deepest ground, the name once more, quiet links. */
+.footer {
+  position: relative;
+  padding: var(--space-12) var(--gutter) var(--space-6);
+  background: var(--deep-2);
+}
+
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.footer__inner {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+.footer__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1rem + 7.5vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.footer__small {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}

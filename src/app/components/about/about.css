@@ -1,0 +1,192 @@
+/*
+ * About: the portrait behind a glass lens beside the bio and the facts.
+ * The section sits on the violet light field; a gradient hairline marks where it begins.
+ */
+.about {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+  background: var(--surface-violet);
+  overflow: clip; /* the portrait's light spills wider than the screen on phones */
+}
+
+.about::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.about__inner {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+/* ---- Text ------------------------------------------------------------------------------ */
+.about__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+  max-width: 14ch;
+}
+
+.about__text p {
+  max-width: var(--measure);
+  margin: 0 0 var(--space-3);
+  color: var(--ink);
+}
+
+.about__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4) var(--space-6);
+  max-width: var(--measure);
+  margin: var(--space-6) 0 0;
+}
+
+.about__facts dt {
+  margin-bottom: 0.25rem;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--accent-text);
+}
+
+.about__facts dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.about__facts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about__facts li + li {
+  margin-top: 0.25rem;
+}
+
+.about__meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: var(--text-small);
+  color: var(--ink-muted);
+}
+
+@media (min-width: 34rem) {
+  .about__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about__fact--wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- The portrait and its lens -------------------------------------------------------- */
+.portrait {
+  position: relative;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+}
+
+/* A light behind the figure: violet from above, as if the lens's own light spills out. */
+.portrait::before {
+  content: "";
+  position: absolute;
+  inset: -18% -22%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side at 40% 30%,
+    rgb(var(--violet-sat-rgb) / calc(0.45 * var(--light))),
+    rgb(var(--violet-rgb) / 0)
+  );
+  pointer-events: none;
+}
+
+.portrait__frame {
+  --lx: 43%;
+  --ly: 24%;
+  --lr: 4.5rem;
+  --rise: 0px;
+  --magnify: 1.08;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--deep);
+  box-shadow:
+    0 0 0 1px rgb(var(--violet-core-rgb) / 0.16),
+    0 40px 80px -40px rgb(var(--deep-rgb) / 0.9);
+  translate: 0 var(--rise);
+  touch-action: pan-y; /* a finger drags the lens sideways; up and down always scrolls */
+}
+
+.portrait__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* With the lens running, the real photo shows only inside it, magnified about its centre. The
+   mask is drawn before the scale, so its radius is divided by the same factor. */
+.portrait__frame:is([data-lens="live"], [data-lens="parked"]) .portrait__photo {
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--lr) / var(--magnify)) at var(--lx) var(--ly),
+    #000 94%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--lr) / var(--magnify)) at var(--lx) var(--ly),
+    #000 94%,
+    transparent 100%
+  );
+  transform-origin: var(--lx) var(--ly);
+  scale: var(--magnify);
+}
+
+/* The glass: a thin lit amber rim and its light, a faint chromatic edge (orchid on one side,
+   white-hot amber on the other), depth inside, and one soft highlight. */
+.portrait__lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--lr) * 2);
+  height: calc(var(--lr) * 2);
+  translate: calc(var(--lx) - var(--lr)) calc(var(--ly) - var(--lr));
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    circle at 32% 26%,
+    rgb(var(--amber-core-rgb) / 0.26),
+    rgb(var(--amber-core-rgb) / 0) 32%
+  );
+  box-shadow:
+    var(--lens-rim-glow),
+    inset 2px 0 0 rgb(var(--violet-core-rgb) / 0.55),
+    inset -2px 0 0 rgb(var(--amber-core-rgb) / 0.55),
+    inset 0 0 24px rgb(var(--violet-sat-rgb) / 0.35);
+}
+
+/* ---- Wider screens: the portrait beside the text --------------------------------------- */
+@media (min-width: 60rem) {
+  .about__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(3rem, 6vw, 7rem);
+  }
+
+  .portrait {
+    margin: 0;
+  }
+}

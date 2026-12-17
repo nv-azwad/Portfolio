@@ -1,0 +1,130 @@
+/*
+ * Skills: four groups and a "familiar with" row on the ink field. Each group's chips carry one
+ * palette tone; pointing at a group turns its light up.
+ */
+.skills {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+  background:
+    radial-gradient(60% 45% at 0% 100%, rgb(var(--violet-sat-rgb) / calc(0.18 * var(--light))), rgb(var(--violet-rgb) / 0) 70%),
+    var(--surface-ink);
+  overflow: clip;
+}
+
+.skills::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.skills__inner {
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+.skills__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+}
+
+.skills__intro {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (min-width: 60rem) {
+  .skills__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .skills__title {
+    margin: 0;
+  }
+}
+
+.skills__groups {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.skills__group-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  color: var(--ink);
+}
+
+.skills__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills__chips .chip {
+  font-size: clamp(0.875rem, 0.84rem + 0.15vw, 0.9375rem);
+  padding: 0.45rem 1rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* The group's light turns up while it is pointed at. */
+.skills__group:hover .chip {
+  background-color: rgb(var(--chip-tone) / calc(0.34 * var(--light)));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--chip-tone) / 0.5),
+    0 0 18px -6px rgb(var(--chip-tone) / calc(0.7 * var(--light)));
+}
+
+/* The "familiar with" row is quieter: no tone, smaller chips. */
+.skills__group--also .skills__group-title {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--accent-text);
+}
+
+.skills__group--also .chip {
+  --chip-tone: var(--violet-core-rgb);
+  font-size: var(--text-small);
+  padding: 0.35rem 0.85rem;
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .skills__groups {
+    gap: var(--space-4);
+  }
+
+  .skills__group {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+  }
+
+  .skills__group-title {
+    margin: 0;
+  }
+
+  .skills__group--also {
+    margin-top: var(--space-4);
+  }
+}

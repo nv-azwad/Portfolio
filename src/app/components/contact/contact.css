@@ -1,0 +1,460 @@
+/*
+ * Contact: the lead and the tap-reveal card on the left, the form on the right, on the violet
+ * light field. The card's border is a gradient of light (violet into amber).
+ */
+.contact {
+  position: relative;
+  padding: var(--section-y) var(--gutter);
+  background: var(--surface-violet);
+  overflow: clip;
+}
+
+.contact::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.contact__inner {
+  display: grid;
+  gap: var(--space-8);
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+@media (min-width: 60rem) {
+  .contact__inner {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(3rem, 6vw, 7rem);
+    align-items: start;
+  }
+}
+
+.contact__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+  max-width: 12ch;
+}
+
+.contact__intro {
+  max-width: 44ch;
+  margin: 0 0 var(--space-2);
+  color: var(--ink);
+}
+
+/* Champagne, not orchid: the violet light sits behind this line on phones. */
+.contact__availability {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+
+.contact__availability::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 10px rgb(var(--amber-rgb) / calc(0.7 * var(--light)));
+}
+
+.contact__more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.contact__more .button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.contact__socials {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__socials a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+/* ---- The card: a gradient border of light around the tap reveal -------------------------- */
+.contact-card {
+  --card-radius: calc(var(--radius) + 4px);
+  position: relative;
+  max-width: 34rem;
+  padding: 1.5px;
+  border-radius: var(--card-radius);
+  background: linear-gradient(
+    135deg,
+    var(--violet-hot) 0%,
+    rgb(var(--violet-sat-rgb) / 0.5) 40%,
+    rgb(var(--amber-rgb) / 0.45) 75%,
+    var(--amber-hot) 100%
+  );
+  box-shadow: 0 30px 70px -40px rgb(var(--violet-sat-rgb) / calc(0.9 * var(--light)));
+}
+
+.tap-reveal {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: calc(var(--card-radius) - 1.5px);
+  background: var(--deep);
+  color: var(--ink);
+}
+
+.tap-reveal[data-state="sealed"] {
+  cursor: pointer;
+}
+
+.tap-reveal:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.tap-reveal__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.tap-reveal[data-state="sealed"] .tap-reveal__content {
+  visibility: hidden;
+}
+
+.tap-reveal__field {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tap-reveal[data-state="revealed"] .tap-reveal__field {
+  pointer-events: none;
+}
+
+.tap-reveal__seal {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.tap-reveal[data-state="revealed"] .tap-reveal__seal {
+  opacity: 0;
+}
+
+.tap-reveal__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--deep-2);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.22),
+    0 0 0 6px rgb(var(--deep-rgb) / 0.85);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  transition:
+    translate var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.tap-reveal__chip svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--amber);
+}
+
+.tap-reveal:hover .tap-reveal__chip,
+.tap-reveal:focus-visible .tap-reveal__chip {
+  translate: 0 -1px;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--amber-rgb) / 0.55),
+    0 0 0 6px rgb(var(--deep-rgb) / 0.85),
+    0 0 22px rgb(var(--amber-rgb) / calc(0.35 * var(--light)));
+}
+
+.tap-reveal__hide {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    visibility var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.tap-reveal__hide svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* Fades in once the dissolve has run; colour changes on hover stay quick. */
+.tap-reveal[data-state="revealed"] .tap-reveal__hide {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 300ms, 300ms, 0ms, 0ms;
+}
+
+.tap-reveal__hide:hover {
+  background: rgb(var(--violet-sat-rgb) / 0.25);
+  color: var(--ink);
+}
+
+/* ---- What the card holds ------------------------------------------------------------------ */
+.contact-card__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.contact-card__row dt {
+  margin-bottom: 0.2rem;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--accent-text);
+}
+
+.contact-card__row dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem var(--space-2);
+  margin: 0;
+}
+
+.contact-card__value {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  line-height: 1.25;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.contact-card__value {
+  background: linear-gradient(var(--amber), var(--amber)) 0 100% / 0 2px no-repeat;
+  transition: background-size var(--duration-slow) var(--ease-out);
+}
+
+a.contact-card__value:hover,
+a.contact-card__value:focus-visible {
+  background-size: 100% 2px;
+}
+
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--violet-sat-rgb) / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.18);
+  font: var(--weight-medium) var(--text-small) / 1 var(--font-body);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.copy-button svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.copy-button:hover {
+  background: rgb(var(--violet-sat-rgb) / 0.35);
+}
+
+.copy-button[data-copied] {
+  background: rgb(var(--amber-rgb) / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(var(--amber-rgb) / 0.5);
+}
+
+.copy-button[data-copied] svg {
+  color: var(--amber-hot);
+}
+
+/* ---- The form ---------------------------------------------------------------------------- */
+.contact__form-wrap {
+  padding: var(--space-4);
+  border-radius: calc(var(--radius) + 4px);
+  background: rgb(var(--deep-rgb) / 0.6);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.12),
+    0 30px 70px -45px rgb(var(--deep-rgb) / 0.9);
+}
+
+@media (min-width: 40rem) {
+  .contact__form-wrap {
+    padding: var(--space-6);
+  }
+}
+
+.contact__form-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  color: var(--ink);
+}
+
+.contact-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.form-field label {
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgb(var(--deep-rgb) / 0.85);
+  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.22);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  transition: box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.form-field input:hover,
+.form-field textarea:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.4);
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px rgb(var(--amber-rgb) / 0.6);
+}
+
+.form-field[data-invalid] input,
+.form-field[data-invalid] textarea {
+  box-shadow: inset 0 0 0 1.5px var(--amber-hot);
+}
+
+.form-field__error {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--amber-core);
+}
+
+.form-field__error::before {
+  content: "! ";
+  font-weight: var(--weight-strong);
+}
+
+.contact-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-form__submit {
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
+.contact-form__submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+  transform: none;
+}
+
+.contact-form__status {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--amber-core);
+}
+
+.contact-form__status:empty {
+  display: none;
+}
+
+.contact-form--sent {
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.contact-form--sent p {
+  margin: 0;
+}
+
+.contact-form__done {
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+}
+
+.contact-form--sent .button {
+  justify-self: start;
+  margin-top: var(--space-2);
+}

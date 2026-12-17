@@ -1,0 +1,516 @@
+/*
+ * Work: the perspective carousel and the active project's details, on the indigo field.
+ * Light-source theme: a violet light behind the active card, a faint rim on every card,
+ * amber for the active dot and the caption's underline.
+ */
+.work {
+  position: relative;
+  padding: var(--section-y) 0;
+  background: var(--surface-indigo);
+  overflow: clip; /* the side slides run past the screen's edges */
+}
+
+.work::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+
+.work__inner {
+  max-width: var(--container);
+  margin-inline: auto;
+}
+
+.work__head,
+.work__details {
+  padding-inline: var(--gutter);
+}
+
+.work__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-head);
+  line-height: var(--leading-head);
+  letter-spacing: var(--tracking-head);
+  color: var(--ink);
+}
+
+.work__intro {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--ink);
+}
+
+@media (min-width: 60rem) {
+  .work__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+
+  .work__title {
+    margin: 0;
+  }
+}
+
+/* ---- The carousel ------------------------------------------------------------------------ */
+.pcar {
+  --slide-w: 80vw;
+  --step: calc(var(--slide-w) * 0.74);
+  --slide-h: calc(var(--slide-w) / var(--aspect));
+  --turn: cubic-bezier(0.3, 1.12, 0.45, 1); /* a short, soft spring: settles with a hint of give */
+  position: relative;
+  margin-top: var(--space-6);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 40rem) {
+  .pcar {
+    --slide-w: 64vw;
+    --step: calc(var(--slide-w) * 0.72);
+  }
+}
+
+@media (min-width: 60rem) {
+  .pcar {
+    --slide-w: min(46vw, 44rem);
+    --step: calc(var(--slide-w) * 0.78);
+  }
+}
+
+.pcar:focus-visible {
+  outline-offset: -2px;
+}
+
+.pcar__viewport {
+  position: relative;
+  height: calc(var(--slide-h) + var(--space-6));
+  perspective: 1600px;
+  touch-action: pan-y pinch-zoom; /* sideways drags turn the carousel; vertical swipes scroll */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The light behind the active card: violet, hot at the centre, falling off fast. */
+.pcar__light {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--slide-w) * 1.55);
+  height: calc(var(--slide-h) * 1.9);
+  translate: -50% -50%;
+  background: var(--carousel-glow); /* plain transparency: on the indigo field it matches screen */
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.pcar__slide {
+  --scale: var(--inactive-scale);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: calc(10 - var(--distance));
+  width: var(--slide-w);
+  aspect-ratio: var(--aspect);
+  transform:
+    translate(-50%, -50%)
+    translateX(calc(var(--offset) * var(--step) + var(--drag, 0px)))
+    rotateY(calc(var(--offset) * var(--step-deg) * -1))
+    scale(var(--scale));
+  transition:
+    transform var(--duration-slide) var(--turn),
+    opacity var(--duration-slow) var(--ease-out),
+    visibility 0s linear var(--duration-slow);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.pcar__slide[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform var(--duration-slide) var(--turn),
+    opacity var(--duration-slow) var(--ease-out);
+}
+
+.pcar__slide[data-active] {
+  --scale: 1;
+}
+
+.pcar__viewport[data-dragging] .pcar__slide {
+  transition: none;
+}
+
+.pcar__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--deep-2);
+  cursor: pointer;
+  container-type: inline-size;
+  box-shadow: 0 30px 60px -34px rgb(var(--deep-rgb) / 0.95);
+  transition: box-shadow var(--duration-slow) var(--ease-out);
+}
+
+/* The rim light, and a veil over the side cards so the active one leads. */
+.pcar__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--deep-rgb) / 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.16),
+    inset 0 1px 0 rgb(var(--amber-core-rgb) / 0.22);
+  pointer-events: none;
+  transition: background-color var(--duration-slow) var(--ease-out);
+}
+
+.pcar__slide[data-active] .pcar__card {
+  cursor: default;
+  box-shadow:
+    0 0 0 1px rgb(var(--violet-core-rgb) / 0.2),
+    0 36px 80px -36px rgb(var(--violet-sat-rgb) / calc(0.9 * var(--light))),
+    0 30px 60px -34px rgb(var(--deep-rgb) / 0.95);
+}
+
+.pcar__slide[data-active] .pcar__card::after {
+  background-color: transparent;
+}
+
+.pcar__slide:not([data-active]) .pcar__card:hover::after {
+  background-color: rgb(var(--deep-rgb) / 0.3);
+}
+
+/* The caption: the active project's name, with an amber underline. */
+.pcar__caption {
+  margin: var(--space-2) auto 0;
+  padding-inline: var(--gutter);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  color: var(--ink);
+}
+
+.pcar__caption-text {
+  display: inline-block;
+  max-width: 30ch;
+  animation: pcar-caption-in var(--duration-slow) var(--ease-out);
+}
+
+.pcar__caption-text::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin: 0.6rem auto 0;
+  border-radius: var(--radius-pill);
+  background: var(--amber);
+  box-shadow: 0 0 12px rgb(var(--amber-rgb) / calc(0.8 * var(--light)));
+}
+
+@keyframes pcar-caption-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Arrows and dots in one pill. */
+.pcar__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: fit-content;
+  margin: var(--space-4) auto 0;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--deep-rgb) / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.14);
+}
+
+.pcar__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-quick) var(--ease-out);
+}
+
+.pcar__arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.pcar__arrow:hover:not(:disabled) {
+  background: rgb(var(--violet-sat-rgb) / 0.3);
+}
+
+.pcar__arrow:active:not(:disabled) {
+  scale: 0.94;
+}
+
+.pcar__arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pcar__dots {
+  display: flex;
+  align-items: center;
+}
+
+.pcar__dot {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pcar__dot::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--ink-muted);
+  opacity: 0.55;
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
+.pcar__dot:hover::before {
+  opacity: 1;
+}
+
+.pcar__dot[aria-current="true"]::before {
+  scale: 1.4;
+  opacity: 1;
+  background: var(--amber);
+  box-shadow: 0 0 10px rgb(var(--amber-rgb) / calc(0.9 * var(--light)));
+}
+
+/* ---- What a slide holds ------------------------------------------------------------------ */
+.pslide__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+/* Code drawn as a small editor, scaled with the card (container query units). */
+.pslide__code {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-align: left;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgb(var(--violet-sat-rgb) / 0.22), rgb(var(--violet-rgb) / 0)),
+    var(--deep-2);
+}
+
+.pslide__code-bar {
+  display: flex;
+  align-items: center;
+  padding: 2.4cqi 3.6cqi;
+  background: rgb(var(--violet-core-rgb) / 0.05);
+}
+
+.pslide__code-file {
+  font-family: var(--font-body);
+  font-size: 2.4cqi;
+  color: var(--ink-muted);
+}
+
+.pslide__code-body {
+  flex: 1;
+  margin: 0;
+  padding: 3cqi 3.6cqi;
+  overflow: hidden;
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  font-size: 2.45cqi; /* scales with the card, so every line fits at every width */
+  line-height: 1.55;
+  color: var(--ink);
+  white-space: pre;
+}
+
+.pslide__code-line {
+  display: block;
+}
+
+.tok--keyword { color: var(--orchid-bright); }
+.tok--string { color: var(--amber-hot); }
+.tok--comment { color: var(--ink-muted); font-style: italic; }
+.tok--function { color: var(--violet-hot); }
+.tok--type { color: var(--violet-core); }
+.tok--number { color: var(--amber); }
+.tok--operator,
+.tok--punct { color: var(--ink-muted); }
+.tok--plain { color: var(--ink); }
+
+/* ---- The active project's details ------------------------------------------------------- */
+.work__details {
+  margin-top: var(--space-8);
+}
+
+.pdetail {
+  display: grid;
+  gap: var(--space-6);
+  animation: pdetail-in var(--duration-reveal) var(--ease-out);
+}
+
+.pdetail[hidden] {
+  display: none;
+}
+
+@keyframes pdetail-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+.pdetail__role {
+  margin: 0 0 var(--space-2);
+  color: var(--ink);
+}
+
+.pdetail__label {
+  margin: 0 0.5rem 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--accent-text);
+}
+
+.pdetail__text {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--ink);
+}
+
+.pdetail__side .pdetail__label {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.pdetail__chips,
+.pdetail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pdetail__links {
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.pdetail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2.75rem;
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.3em;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    text-decoration-thickness var(--duration-fast) var(--ease-out);
+}
+
+.pdetail__link svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--amber);
+  transition: translate var(--duration-fast) var(--ease-out);
+}
+
+.pdetail__link:hover {
+  color: var(--amber-core);
+  text-decoration-thickness: 2.5px;
+}
+
+.pdetail__link:hover svg {
+  translate: 2px -2px;
+}
+
+@media (min-width: 60rem) {
+  .pdetail {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+
+/* ---- Parallax: the light and the side cards drift a little with the page --------------
+   On a view timeline of the carousel (scroll-driven, so it runs off the main thread). The side
+   cards drift through the separate translate property, which composes with their own 3D
+   transform and drag offset without touching either; the farther a card sits from the active
+   one, the more it drifts (8px a step, at most 16px), and the active card stays put. The light
+   drifts the other way. Off on phones and with reduced motion. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    .pcar {
+      view-timeline: --pcar-view block;
+    }
+
+    .pcar__slide {
+      animation: pcar-card-drift linear both;
+      animation-timeline: --pcar-view;
+    }
+
+    .pcar__light {
+      animation: pcar-light-drift linear both;
+      animation-timeline: --pcar-view;
+    }
+  }
+}
+
+@keyframes pcar-card-drift {
+  from {
+    translate: 0 calc(var(--distance) * 8px);
+  }
+  to {
+    translate: 0 calc(var(--distance) * -8px);
+  }
+}
+
+@keyframes pcar-light-drift {
+  from {
+    transform: translateY(-20px);
+  }
+  to {
+    transform: translateY(20px);
+  }
+}
