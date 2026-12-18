@@ -1,0 +1,23 @@
+/* The "Hey!" greeting (heyLoader.ts): a dark veil over the page with the ASCII "Hey!" on it.
+   It only exists while it shows, is aria-hidden and takes clicks only to go away. */
+.hey {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(var(--deep-rgb) / 0.94);
+  opacity: 0;
+  /* Keep these two in step with FADE_OUT_MS and FADE_IN_MS in heyLoader.ts, which remove the
+     overlay once the fade has run. */
+  transition: opacity 350ms var(--ease-out);
+}
+
+.hey[data-shown] {
+  opacity: 1;
+  transition-duration: 180ms;
+}
+
+.hey__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

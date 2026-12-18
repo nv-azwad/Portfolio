@@ -23,7 +23,7 @@ A developer whose work is in production for real people: condominium visitor and
 
 ## Capabilities and Constraints
 - Stack: Vite 6, React 18, TypeScript, Tailwind 4, `motion` 12, lucide-react; the hero particle name is plain WebGL (no three.js, no GSAP) in a lazily loaded 7 kB chunk. Single page, prerendered at build time so the text is in the initial HTML.
-- Contact form posts to Formspree. The CV is `public/assets/Azwad-Jilani-CV.pdf`.
+- The contact form lives in the "Send a message" dialog (menu, Connect, or #message) and posts to Formspree. The CV is `public/assets/Azwad-Jilani-CV.pdf`.
 - Project case studies live in `public/assets/reports/`.
 - No commits, pushes or GitHub actions are made by agents; the owner pushes by hand from his personal account.
 - Hosting and deployment config are not to be changed.

@@ -7,7 +7,8 @@
  * The original's licence allows it to be integrated or built upon in personal or commercial
  * projects; it may not be redistributed, republished or sold as-is. This is the site's own
  * rewrite of the adapted React port the owner supplied: the same shaders and behaviour, drawn
- * with the browser's WebGL API directly, with the intro eased in the render loop.
+ * with the browser's WebGL API directly, with the intro eased in the render loop. It shares the
+ * hero's frame loop with the light rays and tells them when its colour sweep starts.
  *
  * GLSL 2D simplex noise: Ian McEwan and Stefan Gustavson, Ashima Arts (webgl-noise), MIT licence,
  * https://github.com/ashima/webgl-noise
@@ -15,6 +16,7 @@
  * Credits are also listed in ATTRIBUTIONS.md.
  */
 import { useEffect, useRef } from "react";
+import { cancelFrame, HERO_SWEEP_EVENT, requestFrame, type HeroSweep } from "../../../effects/frameLoop";
 import { buildParticles, hexToRgb, readSource, type ParticleSource } from "./particleData";
 import { ParticleRenderer, type Motion } from "./ParticleRenderer";
 import { TouchTrail } from "./TouchTrail";
@@ -165,6 +167,9 @@ export function InteractiveParticlesGL({
       if (!autoSweep || at - lastSweep < SWEEP_COOLDOWN_MS) return;
       sweepStart = at;
       lastSweep = at;
+      // The hero's light rays lean into the sweep as it passes (one light, not two).
+      const detail: HeroSweep = { start: at, duration: SWEEP_MS };
+      window.dispatchEvent(new CustomEvent(HERO_SWEEP_EVENT, { detail }));
     };
     const stepSweep = (now: number) => {
       const t = (now - sweepStart) / SWEEP_MS;
@@ -224,7 +229,7 @@ export function InteractiveParticlesGL({
     let frame = 0;
     let lastFrame = 0;
     const renderFrame = (now: number) => {
-      frame = requestAnimationFrame(renderFrame);
+      frame = requestFrame(renderFrame);
       if (!renderer || now - lastFrame < 1000 / FPS) return;
       // Seconds since the last frame, capped so a resumed loop never jumps.
       const delta = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
@@ -236,11 +241,11 @@ export function InteractiveParticlesGL({
       renderer.render(motion);
     };
     const updateLoop = () => {
-      cancelAnimationFrame(frame);
+      cancelFrame(frame);
       frame = 0;
       if (disposed || !inView || pausedRef.current || document.hidden || !renderer) return;
       lastFrame = 0; // no time jump on resume
-      frame = requestAnimationFrame(renderFrame);
+      frame = requestFrame(renderFrame);
     };
     const visibility = new IntersectionObserver(
       ([entry]) => {
@@ -259,7 +264,7 @@ export function InteractiveParticlesGL({
     return () => {
       disposed = true;
       wakeRef.current = () => {};
-      cancelAnimationFrame(frame);
+      cancelFrame(frame);
       visibility.disconnect();
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", updateLoop);

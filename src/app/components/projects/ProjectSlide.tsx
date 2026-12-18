@@ -7,6 +7,15 @@ const SIZES = "(min-width: 60rem) min(46vw, 44rem), (min-width: 40rem) 64vw, 80v
 const SMALL_WIDTH = 800;
 const ASPECT = 16 / 10;
 
+/**
+ * The picture the WebGL carousel draws for a project, at the small width: the screenshot, or for
+ * a code slide, the image of its code panel made by scripts/make-project-shots.py.
+ */
+export function textureSource(project: Project, ext: "avif" | "webp"): string {
+  const { slide } = project;
+  return slide.kind === "code" ? `${SLIDES}/${project.id}-code-800.${ext}` : `${SLIDES}/${slide.name}-800.${ext}`;
+}
+
 /** A project's slide: its screenshot (AVIF, then WebP), or its code drawn as a small editor. */
 export function ProjectSlide({ project }: { project: Project }) {
   const { slide } = project;

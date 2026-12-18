@@ -1,0 +1,55 @@
+/*
+ * The Connect title's echoes (EchoTitle.tsx, adapted from React Bits' Echo Text). The front copy
+ * is the heading's real text; the copies behind it are aria-hidden and only drawn in the
+ * browser. Reduced motion: none are drawn (and this rule hides any that were).
+ */
+.echo {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  user-select: none;
+  contain: layout style;
+}
+
+.echo[data-echoes] {
+  cursor: pointer;
+}
+
+.echo__copy {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.echo__copy--front {
+  position: relative;
+  z-index: 2;
+  opacity: 1;
+  filter: none;
+  will-change: auto;
+}
+
+.echo[data-echo="live"] .echo__copy--front {
+  will-change: transform;
+}
+
+.echo__bursts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .echo__copy:not(.echo__copy--front),
+  .echo__bursts {
+    display: none;
+  }
+
+  .echo__copy--front {
+    transform: none !important;
+  }
+}

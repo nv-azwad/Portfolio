@@ -1,7 +1,9 @@
 /*
- * The nav: a plain bar with no ground of its own. Once the page scrolls past the hero's top,
- * the name and the links each sit in a capsule of violet-tinted glass, ringed inside by a thin
- * line of light running from violet to amber, so they stay legible over any section.
+ * The nav: a plain bar with no ground of its own, the same at every width: the name, the amber
+ * action and the Menu capsule (the section links live in the menu, menu/siteMenu.css). Once the
+ * page scrolls past the hero's top, the name sits in a capsule of violet-tinted glass, ringed
+ * inside by a thin line of light running from violet to amber, so it stays legible over any
+ * section.
  */
 .nav {
   position: fixed;
@@ -23,15 +25,13 @@
 }
 
 /* Capsule: hidden at the top, it fades in (with the brand text) once scrolled. */
-.nav__brand,
-.nav__links {
+.nav__brand {
   position: relative;
   isolation: isolate;
   border-radius: var(--radius-pill);
 }
 
-.nav__brand::before,
-.nav__links::before {
+.nav__brand::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -46,7 +46,6 @@
 }
 
 .nav[data-scrolled] .nav__brand::before,
-.nav[data-scrolled] .nav__links::before,
 .nav[data-open] .nav__brand::before {
   opacity: 1;
   transition-duration: var(--duration-fast);
@@ -54,9 +53,7 @@
 
 /* The inner line: a 1px ring painted with the edge gradient, cut out by a mask. */
 .nav__brand::after,
-.nav__links::after,
-.nav__toggle::after,
-.nav__menu::after {
+.smenu-toggle::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -70,14 +67,12 @@
   pointer-events: none;
 }
 
-.nav__brand::after,
-.nav__links::after {
+.nav__brand::after {
   opacity: 0;
   transition: opacity var(--duration-quick) var(--ease-out);
 }
 
 .nav[data-scrolled] .nav__brand::after,
-.nav[data-scrolled] .nav__links::after,
 .nav[data-open] .nav__brand::after {
   opacity: calc(0.35 + 0.5 * var(--pop));
   transition-duration: var(--duration-fast);
@@ -113,116 +108,33 @@
   transition-duration: var(--duration-fast);
 }
 
-.nav__links {
-  display: none;
-}
-
-.nav__links ul {
-  display: flex;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0.25rem;
-  list-style: none;
-}
-
-.nav__links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: calc(var(--tap) - 0.5rem);
-  padding-inline: 0.95rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.9375rem;
-  font-weight: var(--weight-medium);
-  color: var(--ink); /* full champagne: the hero's violet light sits right behind these */
-  text-decoration: none;
-  transition: color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out);
-}
-
-.nav__links a:hover {
-  background: rgb(var(--violet-rgb) / calc(0.28 * var(--pop)));
-  transition-duration: var(--duration-fast);
-}
-
-.nav__links a[aria-current] {
-  color: var(--ink);
-  background: rgb(var(--violet-rgb) / calc(0.4 * var(--pop)));
-  box-shadow: inset 0 -2px 0 var(--amber);
-}
-
-.nav__action {
-  display: none;
-}
-
-/* Phones: the name, then "Menu". */
-.nav__toggle {
-  position: relative;
-  min-height: var(--tap);
-  padding-inline: 1.1rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--ink);
-  font: var(--weight-medium) 0.9375rem/1 var(--font-body);
-  cursor: pointer;
-}
-
-.nav__menu {
-  position: relative;
-  pointer-events: auto;
-  margin: 0 var(--gutter);
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: rgb(var(--indigo-rgb) / 0.86);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: 0 24px 48px -24px rgb(8 8 12 / 0.9), 0 0 80px -20px rgb(var(--violet-sat-rgb) / calc(0.55 * var(--pop)));
-}
-
-.nav__menu[hidden] {
-  display: none;
-}
-
-.nav__menu ul {
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
-}
-
-.nav__menu li a {
-  display: block;
-  padding-block: 0.4rem;
-  font-family: var(--font-display);
-  font-size: 2.25rem;
-  line-height: 1.1;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .nav__menu:not([hidden]) {
-    animation: menu-open var(--duration-fast) var(--ease-out);
-    transform-origin: 100% 0;
+/* Phones: the three pieces in a narrower bar. The brand and the action tighten, and below
+   26rem the Menu capsule keeps only its icon (its name stays "Menu" for screen readers). */
+@media (max-width: 47.99rem) {
+  .nav__bar {
+    gap: var(--space-1);
   }
-}
 
-@keyframes menu-open {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+  .nav__brand {
+    padding-inline: 0.85rem;
+    font-size: 1.0625rem;
   }
-}
 
-@media (min-width: 52rem) {
-  .nav__links,
   .nav__action {
-    display: inline-flex;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
   }
-  .nav__toggle,
-  .nav__menu {
-    display: none !important;
-  }
+}
+
+/* While the menu is open: the name stays above the panel; the action, which the panel covers on
+   the right, steps out of the way (it is inert then too). */
+.nav[data-open] .nav__brand {
+  z-index: 2;
+}
+
+.nav[data-open] .nav__action {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* ---- The brand receives the settling hero name ------------------------------------------

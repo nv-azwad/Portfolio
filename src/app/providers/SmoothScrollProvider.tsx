@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import Lenis from "lenis";
 import "lenis/dist/lenis.css";
+import { registerSmoothScroll } from "./scrollLock";
 
 interface SmoothScrollProviderProps {
   children: ReactNode;
@@ -18,7 +19,11 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     if (!finePointer || reduced) return;
 
     const lenis = new Lenis({ autoRaf: true, lerp: 0.12, anchors: { offset: 0 }, allowNestedScroll: true });
-    return () => lenis.destroy();
+    registerSmoothScroll(lenis);
+    return () => {
+      registerSmoothScroll(null);
+      lenis.destroy();
+    };
   }, []);
 
   return <>{children}</>;

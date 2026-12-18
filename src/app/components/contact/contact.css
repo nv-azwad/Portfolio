@@ -1,11 +1,11 @@
 /*
- * Contact: the lead and the tap-reveal card on the left, the form on the right, on the violet
- * light field. The card's border is a gradient of light (violet into amber).
+ * Connect (the section keeps the id "contact"): the echo title centred over a short lead, then
+ * the tap-reveal card on the left and the TALK links on the right, stacked on phones. On the
+ * colour journey's indigo with a champagne glow (styles/journey.css).
  */
 .contact {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background: var(--surface-violet);
   overflow: clip;
 }
 
@@ -20,82 +20,103 @@
   pointer-events: none;
 }
 
+/* #connect: an alias for #contact, at the same spot, so both land the same way. */
+.contact__alias {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
 .contact__inner {
-  display: grid;
-  gap: var(--space-8);
   max-width: var(--container);
   margin-inline: auto;
 }
 
-@media (min-width: 60rem) {
-  .contact__inner {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: clamp(3rem, 6vw, 7rem);
-    align-items: start;
-  }
+.contact__head {
+  display: grid;
+  justify-items: center;
+  text-align: center;
 }
 
 .contact__title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-head);
-  line-height: var(--leading-head);
-  letter-spacing: var(--tracking-head);
+  margin: 0 0 var(--space-4);
+  font-size: clamp(3rem, 9vw, 7rem);
+  font-weight: 400; /* Gloock's only weight: never a synthesised bold */
+  line-height: 0.9;
+  letter-spacing: -0.03em;
   color: var(--ink);
-  max-width: 12ch;
 }
 
 .contact__intro {
-  max-width: 44ch;
+  max-width: 46ch;
   margin: 0 0 var(--space-2);
   color: var(--ink);
+  text-wrap: balance;
 }
 
-/* Champagne, not orchid: the violet light sits behind this line on phones. */
+/* Champagne, not orchid: the violet light sits behind this line on phones. The dot is inline,
+   so it stays with the first word when the centred line wraps. */
 .contact__availability {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 var(--space-6);
+  max-width: 40ch;
+  margin: 0;
   font-size: var(--text-small);
   font-weight: var(--weight-medium);
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .contact__availability::before {
   content: "";
-  flex: none;
+  display: inline-block;
   width: 0.5rem;
   height: 0.5rem;
+  margin-right: 0.6rem;
+  vertical-align: 0.05em;
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 10px rgb(var(--amber-rgb) / calc(0.7 * var(--light)));
 }
 
-.contact__more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  margin-top: var(--space-6);
+.contact__grid {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: center;
+  margin-top: var(--space-8);
 }
 
-.contact__more .button svg {
-  width: 1.1rem;
-  height: 1.1rem;
+.contact__grid > .contact-card {
+  width: 100%;
 }
 
-.contact__socials {
-  display: flex;
-  gap: var(--space-4);
+.contact__links {
+  display: grid;
+  justify-items: center;
+}
+
+@media (min-width: 48rem) {
+  .contact__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 6rem);
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+
+  .contact__grid > .contact-card {
+    justify-self: end;
+  }
+
+  .contact__links {
+    justify-self: start;
+  }
+}
+
+.contact-card__noscript {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.contact__socials a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
+  color: var(--ink);
 }
 
 /* ---- The card: a gradient border of light around the tap reveal -------------------------- */
@@ -113,6 +134,22 @@
     var(--amber-hot) 100%
   );
   box-shadow: 0 30px 70px -40px rgb(var(--violet-sat-rgb) / calc(0.9 * var(--light)));
+}
+
+/*
+ * The electric border (contact/electric/): only once it has drawn a frame does the gradient
+ * give way to an indigo-tinted dark base for the light to run along. Without it (reduced
+ * motion, no WebGL 2, no scripting, context loss) the gradient above stays exactly as it is.
+ */
+.contact-card[data-electric="on"] {
+  background: linear-gradient(135deg, var(--indigo) 0%, color-mix(in oklab, var(--indigo) 45%, var(--deep)) 55%, var(--indigo) 100%);
+}
+
+.electric-border__canvas {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
 }
 
 .tap-reveal {
@@ -321,140 +358,4 @@ a.contact-card__value:focus-visible {
 
 .copy-button[data-copied] svg {
   color: var(--amber-hot);
-}
-
-/* ---- The form ---------------------------------------------------------------------------- */
-.contact__form-wrap {
-  padding: var(--space-4);
-  border-radius: calc(var(--radius) + 4px);
-  background: rgb(var(--deep-rgb) / 0.6);
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.12),
-    0 30px 70px -45px rgb(var(--deep-rgb) / 0.9);
-}
-
-@media (min-width: 40rem) {
-  .contact__form-wrap {
-    padding: var(--space-6);
-  }
-}
-
-.contact__form-title {
-  margin: 0 0 var(--space-3);
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
-  color: var(--ink);
-}
-
-.contact-form {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.form-field {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.form-field label {
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-  color: var(--ink);
-}
-
-.form-field input,
-.form-field textarea {
-  width: 100%;
-  min-height: var(--tap);
-  padding: 0.7rem 0.9rem;
-  border: 0;
-  border-radius: var(--radius);
-  background: rgb(var(--deep-rgb) / 0.85);
-  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.22);
-  color: var(--ink);
-  font-family: var(--font-body);
-  line-height: 1.5;
-  transition: box-shadow var(--duration-fast) var(--ease-out);
-}
-
-.form-field textarea {
-  resize: vertical;
-  min-height: 8rem;
-}
-
-.form-field input:hover,
-.form-field textarea:hover {
-  box-shadow: inset 0 0 0 1px rgb(var(--violet-core-rgb) / 0.4);
-}
-
-.form-field input:focus-visible,
-.form-field textarea:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  box-shadow: inset 0 0 0 1px rgb(var(--amber-rgb) / 0.6);
-}
-
-.form-field[data-invalid] input,
-.form-field[data-invalid] textarea {
-  box-shadow: inset 0 0 0 1.5px var(--amber-hot);
-}
-
-.form-field__error {
-  margin: 0;
-  font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-  color: var(--amber-core);
-}
-
-.form-field__error::before {
-  content: "! ";
-  font-weight: var(--weight-strong);
-}
-
-.contact-form__trap {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
-.contact-form__submit {
-  justify-self: start;
-  margin-top: var(--space-1);
-}
-
-.contact-form__submit:disabled {
-  opacity: 0.7;
-  cursor: progress;
-  transform: none;
-}
-
-.contact-form__status {
-  margin: 0;
-  font-size: var(--text-small);
-  color: var(--amber-core);
-}
-
-.contact-form__status:empty {
-  display: none;
-}
-
-.contact-form--sent {
-  gap: var(--space-2);
-  color: var(--ink);
-}
-
-.contact-form--sent p {
-  margin: 0;
-}
-
-.contact-form__done {
-  font-family: var(--font-display);
-  font-size: var(--text-lead);
-}
-
-.contact-form--sent .button {
-  justify-self: start;
-  margin-top: var(--space-2);
 }

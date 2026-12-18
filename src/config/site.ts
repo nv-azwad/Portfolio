@@ -22,10 +22,17 @@ export const SITE = {
   },
 } as const;
 
-/** Sections in page order: the nav and the active-link tracking read this list. */
+/**
+ * Sections in page order: the menu and the active-section tracking read this list. The last
+ * section is labelled "Connect" but keeps the id "contact", so old links to #contact still land;
+ * #connect is an alias (an anchor at the same spot, see contact/Contact.tsx).
+ */
 export const SECTIONS = [
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
   { id: "skills", label: "Skills" },
-  { id: "contact", label: "Contact" },
+  { id: "contact", label: "Connect" },
 ] as const;
+
+/** The message form's dialog (contact/MessageDialog.tsx): its id, so #message opens it. */
+export const MESSAGE_ID = "message";

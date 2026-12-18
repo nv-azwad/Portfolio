@@ -1,0 +1,230 @@
+/*
+ * The TALK flip bar (SocialFlip.tsx). A rounded bar on the deepest ground with a hairline edge;
+ * four square tiles, champagne letters on raised indigo; hover or focus flips them one after
+ * another (80 ms apart, a little overshoot) to champagne backs with indigo icons, the tile in
+ * use turning amber. A label rises above the tile in use. Two thin lines of light run along the
+ * top and bottom edges, twice when the bar is first seen and then only while it is in use, so
+ * nothing moves on its own for more than five seconds (WCAG 2.2.2).
+ */
+.flipbar {
+  --tile: 3.5rem;
+  --flip-dur: 760ms;
+  /* A short spring: past 180 degrees and back, as in the reference. */
+  --flip-ease: linear(0, 0.14 6%, 0.5 15%, 0.86 25%, 1.06 35%, 1.11 42%, 1.08 52%, 1.01 66%, 0.99 78%, 1);
+  position: relative;
+  display: inline-flex;
+  padding: 0.85rem;
+  border-radius: calc(var(--radius) + 8px);
+  background: var(--deep-2);
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--champagne-rgb) / 0.16),
+    0 30px 60px -36px rgb(var(--deep-rgb) / 0.9);
+}
+
+@media (max-width: 23.99rem) {
+  .flipbar {
+    --tile: 3.25rem;
+    padding: 0.7rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .flipbar {
+    --tile: 4rem;
+    padding: 1rem;
+  }
+
+  .flipbar__list {
+    gap: 0.75rem;
+  }
+}
+
+.flipbar__list {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---- The light along the edges ------------------------------------------------------------ */
+/* Inset by the corner radius, so the light runs along the straight part of each edge only. */
+.flipbar__edge {
+  position: absolute;
+  left: calc(var(--radius) + 8px);
+  right: calc(var(--radius) + 8px);
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flipbar__edge--top {
+  top: 0;
+}
+
+.flipbar__edge--bottom {
+  bottom: 0;
+}
+
+.flipbar__edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--champagne-rgb) / 0.85) 50%, transparent);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+.flipbar__edge--bottom::before {
+  background: linear-gradient(90deg, transparent, rgb(var(--orchid-rgb) / 0.9) 50%, transparent);
+}
+
+.flipbar[data-seen] .flipbar__edge::before {
+  animation: flipbar-run 2.5s linear 2;
+}
+
+.flipbar[data-seen] .flipbar__edge--bottom::before {
+  animation-name: flipbar-run-back;
+}
+
+.flipbar:is(:hover, :focus-within) .flipbar__edge::before {
+  animation-iteration-count: infinite;
+}
+
+@keyframes flipbar-run {
+  0% { transform: translateX(-100%); opacity: 1; }
+  100% { transform: translateX(100%); opacity: 1; }
+}
+
+@keyframes flipbar-run-back {
+  0% { transform: translateX(100%); opacity: 1; }
+  100% { transform: translateX(-100%); opacity: 1; }
+}
+
+/* ---- A tile -------------------------------------------------------------------------------- */
+.flip {
+  position: relative;
+  display: block;
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: var(--radius);
+  perspective: 600px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flip:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.flip__card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform var(--flip-dur) var(--flip-ease) calc(var(--i) * 80ms);
+}
+
+.flipbar:is(:hover, :focus-within, [data-flipped]) .flip__card {
+  transform: rotateY(180deg);
+}
+
+.flip__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip__face--front {
+  background: var(--indigo-raised);
+  box-shadow: inset 0 1px 0 rgb(var(--champagne-rgb) / 0.08);
+  font: var(--weight-strong) 1.25rem/1 var(--font-body);
+  letter-spacing: 0.02em;
+  color: var(--champagne);
+}
+
+.flip__face--back {
+  background: var(--champagne);
+  color: var(--indigo);
+  transform: rotateY(180deg);
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+
+.flip__face--back svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.flip:is(:hover, :focus-visible) .flip__face--back {
+  background: var(--amber);
+  color: var(--night);
+  transition-duration: var(--duration-fast);
+}
+
+.flip:active .flip__card {
+  scale: 0.96;
+}
+
+/* ---- The label above the tile in use ------------------------------------------------------ */
+.flip__tip {
+  position: absolute;
+  bottom: calc(100% + 0.7rem);
+  left: 50%;
+  z-index: 2;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--champagne);
+  color: var(--night);
+  font: var(--weight-strong) var(--text-small) / 1 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 6px;
+  scale: 0.96;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 50ms var(--ease-out),
+    translate 50ms var(--ease-out),
+    scale 50ms var(--ease-out);
+}
+
+.flip__tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: inherit;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 1px;
+}
+
+.flip:is(:hover, :focus-visible) .flip__tip {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+  transition-duration: 150ms;
+  transition-delay: 80ms;
+}
+
+/* Reduced motion: no flip and no running light; the icons simply show. */
+@media (prefers-reduced-motion: reduce) {
+  .flip__card {
+    transform: rotateY(180deg);
+    transition: none;
+  }
+
+  .flip__tip {
+    transition: none;
+  }
+
+  .flipbar__edge::before {
+    animation: none !important;
+    opacity: 0;
+  }
+}

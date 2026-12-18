@@ -22,6 +22,10 @@
   --indigo-raised: #39355b;    /* indigo, 6% toward champagne: chips, controls on indigo */
   --champagne-muted: #b0a088;  /* champagne, 30% toward night: secondary text, 6.8:1 */
   --amber-hover: #f3b34d;      /* amber, 25% toward champagne: a button's hover */
+  /* For the light Work variant (A) only: */
+  --champagne-light: #f5e4cb;  /* champagne, 30% toward white: the light ground */
+  --night-muted: #5c564f;      /* night, 35% toward champagne: muted text on it, 5.8:1 */
+  --amber-deep: #7e5c32;       /* amber, 50% toward night: accent text and marks on it, 4.9:1 */
 
   /* ---- Roles --------------------------------------------------------------- */
   --ground: var(--deep);
@@ -54,12 +58,54 @@
   --pop: 0.68;
   --light: 1;
 
+  /* ---- Site menu panel (layout/menu/siteMenu.css) ------------------------------------
+     The owner's pick, one line: 0 = champagne panel, ink text, amber accents (default);
+     1 = deep indigo panel, champagne text, amber numbers. */
+  --menu-dark: 0;
+
+  /* ---- Work section colour (projects/workTheme.css) ----------------------------------
+     The owner's pick, one line: 0 = B, the deep ground with amber and gold leading (default);
+     1 = A, a light champagne ground, night text, deep-amber accents. */
+  --work-light: 0;
+
+  /* ---- The colour journey (src/styles/journey.css) --------------------------------------
+     Each section after the hero has a dominant colour and a glow, all dark. Change a section's
+     colour or glow here; the scroll blends between them (static colours without scroll-driven
+     animation or with reduced motion). The glows are RGB triplets. */
+  --journey-about: color-mix(in oklab, var(--night) 70%, var(--deep-2));       /* ink */
+  --journey-about-glow: var(--violet-sat-rgb);                                 /* violet */
+  --journey-work: color-mix(in oklab, var(--champagne-light) calc(var(--work-light) * 100%), var(--deep));
+  --journey-work-glow: var(--amber-rgb);                                       /* amber (variant B) */
+  --journey-skills: color-mix(in oklab, var(--violet) 24%, var(--deep-2));     /* deep violet */
+  --journey-skills-glow: var(--orchid-rgb);                                    /* orchid */
+  --journey-contact: color-mix(in oklab, var(--indigo) 72%, var(--deep-2));    /* indigo */
+  --journey-contact-glow: var(--champagne-rgb);                                /* champagne */
+  --journey-footer: var(--deep-2);
+  /* Skills to Connect to the aurora (journey.css, end of file): the glow that opens behind
+     "Let's Connect" and the aurora's violet rising into the footer's ground. RGB triplets. */
+  --journey-connect-depth: var(--orchid-rgb);
+  --journey-footer-glow: var(--aurora-violet-rgb);
+
+  /* ---- The Skills heading's pressure letters (components/skills/pressure.css) ---------- */
+  --pressure-colour: var(--champagne);
+
+  /* ---- The aurora ending (components/ending/) -----------------------------------------
+     The owner's settings: colour 1 and colour 2 feed the shader; the three RGB triplets are
+     the static gradient shown before it draws, with reduced motion or without WebGL 2. */
+  --aurora-ground: #07061a;
+  --aurora-colour-1: #f7f7f7;
+  --aurora-colour-2: #e100ff;
+  --aurora-pink-rgb: 225 0 255;
+  --aurora-violet-rgb: 138 70 255;
+  --aurora-blue-rgb: 70 110 255;
+
   /* Channels, so alpha can be scaled: rgb(var(--amber-rgb) / calc(0.4 * var(--light))). */
   --night-rgb: 26 26 31;
   --indigo-rgb: 45 43 85;
   --violet-rgb: 106 90 205;
   --orchid-rgb: 166 120 185;
   --amber-rgb: 244 166 42;
+  --champagne-rgb: 240 217 181;
 
   /* Lifted tints for light (OKLCH: same hue, higher lightness, chroma never above the
      palette's own 0.17), so a hot core is brighter but never a new hue. */
@@ -122,17 +168,11 @@
     rgb(var(--violet-rgb) / 0)
   );
 
-  /* ---- Surfaces for the later sections: deep, indigo, and a violet light field ---------
-     Each is a full background (lights over a solid), so a section only says
-     background: var(--surface-...). */
-  --surface-ink: var(--deep);
+  /* ---- The Work section's base surface (projects.css); the other sections take their
+     colours from the --journey-* tokens above (styles/journey.css). */
   --surface-indigo:
     radial-gradient(80% 60% at 50% 0%, rgb(var(--violet-sat-rgb) / calc(0.2 * var(--light))), rgb(var(--violet-rgb) / 0)),
     var(--indigo);
-  --surface-violet:
-    radial-gradient(55% 70% at 100% 10%, rgb(var(--violet-sat-rgb) / calc(0.55 * var(--light))), rgb(var(--violet-rgb) / calc(0.14 * var(--light))) 45%, rgb(var(--violet-rgb) / 0) 75%),
-    radial-gradient(45% 55% at 0% 95%, rgb(var(--amber-rgb) / calc(0.22 * var(--light))), rgb(var(--amber-rgb) / 0) 70%),
-    var(--deep);
   /* A thin hairline between sections, brightest at its centre like a flare. */
   --divider: radial-gradient(
     closest-side,

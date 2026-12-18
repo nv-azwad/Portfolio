@@ -1,13 +1,10 @@
 /*
- * Skills: four groups and a "familiar with" row on the ink field. Each group's chips carry one
+ * Skills: four groups and a "familiar with" row on the colour journey's deep violet. Each group's chips carry one
  * palette tone; pointing at a group turns its light up.
  */
 .skills {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background:
-    radial-gradient(60% 45% at 0% 100%, rgb(var(--violet-sat-rgb) / calc(0.18 * var(--light))), rgb(var(--violet-rgb) / 0) 70%),
-    var(--surface-ink);
   overflow: clip;
 }
 
@@ -42,11 +39,11 @@
 }
 
 @media (min-width: 60rem) {
+  /* The pressure heading runs the full width; the line under it sits to the right. */
   .skills__head {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-6);
+    display: grid;
+    justify-items: end;
+    gap: var(--space-3);
   }
 
   .skills__title {

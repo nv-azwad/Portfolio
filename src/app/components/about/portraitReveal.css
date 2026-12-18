@@ -1,0 +1,136 @@
+/*
+ * Adapted from Scroll Expand in React Bits (https://reactbits.dev, Docs section, free
+ * library), by David Haz. Used under the licence below; see also ATTRIBUTIONS.md.
+ *
+ * MIT + Commons Clause License Condition v1.0
+ *
+ * Copyright (c) 2026 David Haz
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy of this software
+ * and associated documentation files (the "Software"), to deal in the Software without
+ * restriction, including without limitation the rights to use, copy, modify, merge, publish, and
+ * distribute the Software as part of an application, website, or product, subject to the
+ * following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all copies or
+ * substantial portions of the Software.
+ *
+ * Commons Clause Restriction
+ *
+ * You may use this Software, including for any commercial purpose, so long as you do not sell,
+ * sublicense, or redistribute the components themselves-whether alone, in a bundle, or as a
+ * ported version.
+ *
+ * The same restriction covers the React Bits tools (Background Studio, Texture Lab, Shape Magic,
+ * Center Stage, Sound Lab and any tools added later) and the sounds in the sound library. You may
+ * not sell, sublicense, or redistribute the tools or the sounds themselves, or offer the tools or
+ * a substantially similar copy of them as a hosted service-whether alone, in a bundle, or as a
+ * ported version.
+ *
+ * What you make with the tools is yours to use. You can use exported code, images, videos, and
+ * audio files in any personal or commercial application, website, or product, including paid
+ * ones. You may not sell or redistribute the exports on their own, either individually or as the
+ * product itself, such as a sound, texture, background, or template pack.
+ *
+ * No Warranty
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
+ * BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+ * DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ *
+ * Changes for this site: CSS only, no React component and no gsap; no pinned stage, no scroller
+ * and no wheel or touch capture (it runs on the page's own scroll as a view timeline); no title,
+ * date or overlay text; the site's radius and timings.
+ */
+
+/* The About portrait's scroll-in. No pinned stage and no wheel capture: the frame's clip opens
+   from a rounded card to the full frame (at the very end the clip steps out past the edges so
+   the frame's shadow shows),
+   the picture eases from a slight zoom back to 1, and the text follows. It runs on the page's own
+   scroll (a view timeline), so it adds no scroll distance and moves nothing in the layout.
+   Without scroll-driven animation or with reduced motion, today's static portrait stays. Phones
+   get a smaller, shorter version without the zoom. */
+.portrait__stage {
+  position: absolute;
+  inset: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The frame clips (overflow: hidden), so it is its own scroller: its contents and the text
+       follow the frame's named timeline rather than a view() of their own. */
+    .about__inner {
+      timeline-scope: --portrait;
+    }
+
+    .portrait__frame {
+      view-timeline: --portrait block;
+      animation: portrait-open linear both;
+      animation-timeline: --portrait;
+      animation-range: entry 0% entry 22rem;
+    }
+
+    .portrait__stage {
+      animation: portrait-settle linear both;
+      animation-timeline: --portrait;
+      animation-range: entry 0% entry 22rem;
+    }
+
+    /* Beside the portrait: the text follows it in, line by line. The ranges are lengths, not
+       shares of the frame, so they finish early enough on short screens too (a link to #about
+       lands on the finished state). */
+    .about__text > * {
+      overflow-anchor: none; /* it moves with the scroll: never the scroll anchor */
+      animation: about-rise linear both;
+      animation-timeline: --portrait;
+      animation-range: entry 4rem entry 14rem;
+    }
+
+    .about__text > :nth-child(2) { animation-range: entry 6rem entry 16rem; }
+    .about__text > :nth-child(3) { animation-range: entry 8rem entry 18rem; }
+    .about__text > :nth-child(4) { animation-range: entry 10rem entry 20rem; }
+
+    /* Phones and tablets: the text sits under the portrait, so each line rises on its own
+       entry; the portrait opens from a smaller inset and without the zoom. */
+    @media (max-width: 59.99rem) {
+      .portrait__frame {
+        animation-name: portrait-open-small;
+        animation-range: entry 0% entry 70%;
+      }
+
+      .portrait__stage {
+        animation: none;
+      }
+
+      .about__text > *,
+      .about__text > :nth-child(n) {
+        animation-timeline: view();
+        animation-range: entry 0% entry 8rem;
+      }
+    }
+  }
+}
+
+@keyframes portrait-open {
+  from { clip-path: inset(14% 16% round 1.75rem); }
+  99.9% { clip-path: inset(0 round var(--radius)); }
+  to { clip-path: inset(-6rem round 0); }
+}
+
+@keyframes portrait-open-small {
+  from { clip-path: inset(6% 8% round 1.25rem); }
+  99.9% { clip-path: inset(0 round var(--radius)); }
+  to { clip-path: inset(-6rem round 0); }
+}
+
+@keyframes portrait-settle {
+  from { scale: 1.12; }
+  to { scale: 1; }
+}
+
+@keyframes about-rise {
+  from { opacity: 0; translate: 0 1rem; }
+  to { opacity: 1; translate: 0 0; }
+}

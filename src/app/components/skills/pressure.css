@@ -1,0 +1,32 @@
+/*
+ * The Skills heading's letters (PressureTitle.tsx, after React Bits' Text Pressure). The size
+ * comes from the heading's own width. The original's width / (letters / 2) (12.5cqi here) runs
+ * these 16 capitals past the edge: at rest Roboto Flex sets them 8.55em wide (measured), so the
+ * size is width / 9.6 (10.4cqi), never under 36px, leaving the flex spacing about a tenth. The box is always one line high, so the font arriving, the wave
+ * and the pointer change the letters' shapes but never move anything around them.
+ */
+.skills__title:has(.pressure) {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.pressure {
+  display: flex;
+  justify-content: space-between;
+  height: 1em;
+  font-family: "Roboto Flex Pressure", var(--font-body);
+  font-size: max(36px, 10.4cqi);
+  font-weight: 100;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--pressure-colour);
+  user-select: none;
+  /* The resting shape (pressure 0.35); the script takes over from here. */
+  font-variation-settings: "wght" 380, "wdth" 69, "slnt" -3.5;
+}
+
+.pressure__char {
+  display: inline-block;
+}

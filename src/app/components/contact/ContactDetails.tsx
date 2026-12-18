@@ -1,26 +1,42 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { Check, Copy } from "lucide-react";
 import { SITE } from "@/config/site";
+import { useEffectGate } from "../effects/useEffectGate";
+import { useGLLease } from "../effects/glBudget";
 import { TapReveal } from "./TapReveal";
+import { CONTACT_CARD_ID } from "./flip/SocialFlip";
+import type { ElectricBorderProps } from "./electric/ElectricBorder";
 
 const COPIED_MS = 1800;
+
+// Its own chunk, fetched only when the card comes near the screen on a capable device. If the
+// chunk cannot load (offline, a failed request), nothing renders and the gradient border stays.
+const ElectricBorder = lazy<ComponentType<ElectricBorderProps>>(() =>
+  import("./electric/ElectricBorder").catch(() => ({ default: () => null })),
+);
 
 /**
  * Email and phone behind the tap reveal, in a gradient-bordered card.
  *
- * The reveal only hides things visually: the email is in the page's HTML (it is public anyway,
- * and needs to work as a mailto link). The phone number is not in the HTML at all: it is only
- * written into the page once the card is revealed, which keeps it away from harvesters that read
- * page source. It is still in the JavaScript bundle, so this is a speed bump, not a secret.
- * Without scripting the card is simply open, with the email and without the phone row.
+ * Neither is in the page's HTML: both are written in only once the page runs in a browser (the
+ * phone only once the card is revealed), which keeps them away from harvesters that read page
+ * source. They are still in the JavaScript bundle, so this is a speed bump, not a secret.
+ * Without scripting the card says where else to find Azwad instead.
  */
 export function ContactDetails() {
   const [revealed, setRevealed] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // The border holds one of the page's WebGL contexts while the card is near the screen
+  // (effects/glBudget.ts); without it the gradient border stays.
+  const electricGated = useEffectGate(cardRef);
+  const electricAllowed = useGLLease(cardRef, electricGated);
+  // The static gradient border stays until the electric border has drawn its first frame.
+  const [electricLive, setElectricLive] = useState(false);
 
   return (
-    <div className="contact-card">
+    <div ref={cardRef} id={CONTACT_CARD_ID} className="contact-card" data-electric={electricAllowed && electricLive ? "on" : undefined}>
       <TapReveal
         className="contact-card__reveal"
         contentClassName="contact-card__content"
@@ -29,17 +45,17 @@ export function ContactDetails() {
         revealed={revealed}
         onRevealedChange={setRevealed}
       >
-        <dl className="contact-card__list">
-          <div className="contact-card__row">
-            <dt>Email</dt>
-            <dd>
-              <a className="contact-card__value" href={`mailto:${SITE.email}`}>
-                {SITE.email}
-              </a>
-              <CopyButton text={SITE.email} what="email address" />
-            </dd>
-          </div>
-          {mounted && (
+        {mounted ? (
+          <dl className="contact-card__list">
+            <div className="contact-card__row">
+              <dt>Email</dt>
+              <dd>
+                <a className="contact-card__value" href={`mailto:${SITE.email}`}>
+                  {SITE.email}
+                </a>
+                <CopyButton text={SITE.email} what="email address" />
+              </dd>
+            </div>
             <div className="contact-card__row">
               <dt>Phone</dt>
               <dd>
@@ -55,9 +71,23 @@ export function ContactDetails() {
                 )}
               </dd>
             </div>
-          )}
-        </dl>
+          </dl>
+        ) : (
+          // Only seen without scripting (the browser swaps it for the list straight away).
+          <p className="contact-card__noscript">
+            My email and phone show here when JavaScript is on. You can also find me on{" "}
+            <a className="text-link" href={SITE.socials.linkedin}>
+              LinkedIn
+            </a>
+            .
+          </p>
+        )}
       </TapReveal>
+      {electricAllowed && (
+        <Suspense fallback={null}>
+          <ElectricBorder calm={revealed} onLiveChange={setElectricLive} />
+        </Suspense>
+      )}
     </div>
   );
 }

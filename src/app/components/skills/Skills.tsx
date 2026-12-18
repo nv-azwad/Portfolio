@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
+import { PressureTitle } from "./PressureTitle";
 import "./skills.css";
+import "./pressure.css";
 
 type Tone = "violet" | "orchid" | "amber" | "champagne";
 
@@ -55,7 +57,7 @@ export function Skills() {
       <div className="skills__inner">
         <header className="skills__head">
           <h2 id="skills-title" className="skills__title">
-            What I work with
+            <PressureTitle text="What I work with" />
           </h2>
           <p className="skills__intro">The tools I reach for, grouped by the work they do.</p>
         </header>

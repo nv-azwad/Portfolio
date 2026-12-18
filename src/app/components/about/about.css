@@ -1,11 +1,11 @@
 /*
  * About: the portrait behind a glass lens beside the bio and the facts.
- * The section sits on the violet light field; a gradient hairline marks where it begins.
+ * Its ground is the colour journey's ink with a violet glow (styles/journey.css); a gradient
+ * hairline marks where it begins.
  */
 .about {
   position: relative;
   padding: var(--section-y) var(--gutter);
-  background: var(--surface-violet);
   overflow: clip; /* the portrait's light spills wider than the screen on phones */
 }
 
@@ -127,6 +127,11 @@
     0 40px 80px -40px rgb(var(--deep-rgb) / 0.9);
   translate: 0 var(--rise);
   touch-action: pan-y; /* a finger drags the lens sideways; up and down always scrolls */
+}
+
+/* Each layer is a <picture> (AVIF first, WebP fallback); the box is the image's alone. */
+.portrait__frame picture {
+  display: contents;
 }
 
 .portrait__frame img {

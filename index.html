@@ -22,6 +22,8 @@
       // Touch screens: freeze one svh and one lvh in px (--svh, --lvh in tokens.css), measured
       // again only when the width changes (a turn). Some iOS browsers let svh/lvh follow the
       // sliding browser bars, which would resize full-height sections mid-scroll.
+      // Marks that scripting runs, before first paint (the no-script fallbacks key off its absence).
+      document.documentElement.setAttribute("data-js", "");
       (function () {
         if (matchMedia("(any-pointer: fine)").matches) return;
         var root = document.documentElement;

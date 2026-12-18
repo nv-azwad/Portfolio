@@ -1,5 +1,9 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { SITE } from "@/config/site";
+import { hasWebGL2 } from "../effects/useEffectGate";
+import { useGLLease } from "../effects/glBudget";
+import { HERO_READY_EVENT } from "../loader/heyGate";
+import type { LightRaysProps } from "./rays/LightRays";
 import { useNameSettle } from "./useNameSettle";
 import { useParticleGate } from "./useParticleGate";
 import "./hero.css";
@@ -18,7 +22,19 @@ const ParticleName = lazy(() =>
   import("./ParticleName").catch(() => ({ default: ParticlesUnavailable })),
 );
 
+// The light rays: fetched only once the particle name has settled (or given up), so they never
+// compete with it or with the first paint. If the download fails, the CSS glow simply stays.
+function RaysUnavailable({ onLiveChange }: LightRaysProps) {
+  useEffect(() => onLiveChange(false), [onLiveChange]);
+  return null;
+}
+
+const LightRays = lazy<ComponentType<LightRaysProps>>(() =>
+  import("./rays/LightRays").catch(() => ({ default: RaysUnavailable })),
+);
+
 type ParticleState = "loading" | "live" | "off";
+type RaysState = "waiting" | "live" | "off";
 
 /**
  * The name as a monument. The first screen answers "who and what": the name, the role and one
@@ -33,11 +49,34 @@ export function Hero() {
   const settleRef = useRef<HTMLSpanElement>(null);
   const { particlesFaded } = useNameSettle(nameRef, settleRef);
   const canLoad = useParticleGate();
+  // The particles and the rays hold two of the page's WebGL contexts (effects/glBudget.ts): they
+  // are let go a while after the hero has left the screen, and rebuilt when it comes back.
+  const leased = useGLLease(heroRef, canLoad, 2);
   const [particles, setParticles] = useState<ParticleState>("loading");
+  const [everReady, setEverReady] = useState(false);
+  const [rays, setRays] = useState<RaysState>("waiting");
 
   const handleReady = useCallback(() => setParticles("live"), []);
   const handleFail = useCallback(() => setParticles("off"), []);
-  const showParticles = canLoad && particles !== "off";
+  const showParticles = canLoad && leased && particles !== "off";
+  const heroReady = everReady || particles !== "loading";
+  useEffect(() => {
+    if (particles !== "loading") setEverReady(true);
+  }, [particles]);
+  // Released: back to the text name (and the CSS glow) until the effects are rebuilt.
+  useEffect(() => {
+    if (leased) return;
+    setParticles((state) => (state === "off" ? state : "loading"));
+    setRays((state) => (state === "off" ? state : "waiting"));
+  }, [leased]);
+  // Tells the first-visit greeting the hero has its final look, so it can step aside.
+  useEffect(() => {
+    if (heroReady) window.dispatchEvent(new Event(HERO_READY_EVENT));
+  }, [heroReady]);
+  const handleRays = useCallback((live: boolean) => setRays(live ? "live" : "off"), []);
+  // Same device gate as the particles (reduced motion, low-end and data saver keep the CSS
+  // glow), plus hardware WebGL 2.
+  const showRays = canLoad && leased && particles !== "loading" && rays !== "off" && hasWebGL2();
 
   return (
     <section
@@ -46,6 +85,8 @@ export function Hero() {
       className="hero"
       aria-labelledby="hero-title"
       data-particles={showParticles && particles === "live" ? "live" : undefined}
+      data-rays={showRays && rays === "live" ? "live" : undefined}
+      data-ready={heroReady || undefined}
     >
       {/* Marks where the particles have faded as the name settles into the nav. */}
       <span className="hero__settle-mark" ref={settleRef} aria-hidden="true" />
@@ -54,7 +95,15 @@ export function Hero() {
         <span className="hero__light hero__light--amber hero__light--hi" />
         <span className="hero__light hero__light--violet hero__light--hi" />
         <span className="hero__light hero__light--violet hero__light--lo" />
+        {/* Where the light rays come from: a soft warm glow at the top centre. Without the rays
+            (reduced motion, no WebGL 2, a lost context, a low-end device) it is the light. */}
+        <span className="hero__source" />
       </div>
+      {showRays && (
+        <Suspense fallback={null}>
+          <LightRays onLiveChange={handleRays} />
+        </Suspense>
+      )}
       <div className="hero__stage">
         <h1 id="hero-title" className="hero__title">
           <span className="hero__name" ref={nameRef}>

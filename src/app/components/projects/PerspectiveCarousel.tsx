@@ -25,7 +25,11 @@
  * framer-motion, so the carousel adds no animation library to the page; pointer swipe and drag
  * (vertical swipes still scroll the page); the side slides are out of the tab order and hidden
  * from assistive tech, with the active slide announced in a polite live region; one caption under
- * the active slide; and the light-source theme in projects.css.
+ * the active slide; the Home and End keys; a counter under the caption; a click on the centred card
+ * hands over to the page (onActiveClick); and the light-source theme in projects.css. An optional
+ * overlay (the WebGL view, FlexCarouselGL.tsx) can draw over the viewport: the carousel keeps its
+ * state, keys, swipe, dots and caption, hands the overlay the drag, and asks it which card a
+ * click landed on.
  */
 import {
   useCallback,
@@ -58,6 +62,14 @@ export interface PerspectiveCarouselProps<T extends PerspectiveCarouselItem> {
   inactiveScale?: number;
   /** Slides further than this from the active one are hidden. */
   visibleRange?: number;
+  /** Drawn inside the viewport over the slides, given the current sideways drag in px. */
+  overlay?: (drag: number) => ReactNode;
+  /** True while the overlay draws the slides (the CSS slides are hidden then). */
+  overlayLive?: boolean;
+  /** A click on the viewport itself (not after a drag), in client px. */
+  onViewportClick?: (clientX: number, clientY: number) => void;
+  /** A click on the card that is already in the centre. */
+  onActiveClick?: () => void;
 }
 
 /** A sideways move past this many px turns the carousel; under the slop it is still a click. */
@@ -65,6 +77,7 @@ const SWIPE_THRESHOLD = 40;
 const CLICK_SLOP = 6;
 
 const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
+const pad = (n: number): string => String(n).padStart(2, "0");
 
 export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
   items,
@@ -76,6 +89,10 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
   rotationStep = 42,
   inactiveScale = 0.84,
   visibleRange = 2,
+  overlay,
+  overlayLive = false,
+  onViewportClick,
+  onActiveClick,
 }: PerspectiveCarouselProps<T>) {
   const maxIndex = Math.max(0, items.length - 1);
   const current = clamp(activeIndex, 0, maxIndex);
@@ -95,6 +112,12 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
     } else if (event.key === "ArrowRight") {
       event.preventDefault();
       select(current + 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      select(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      select(maxIndex);
     }
   };
 
@@ -143,6 +166,7 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
       aria-label={label}
       tabIndex={0}
       onKeyDown={onKeyDown}
+      data-gl={overlayLive || undefined}
       style={{ "--aspect": aspect, "--step-deg": `${rotationStep}deg`, "--inactive-scale": inactiveScale } as CSSProperties}
     >
       <div
@@ -154,8 +178,10 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
         onClickCapture={onClickCapture}
+        onClick={onViewportClick ? (event) => onViewportClick(event.clientX, event.clientY) : undefined}
       >
         <span className="pcar__light" aria-hidden="true" />
+        {overlay?.(drag)}
         {items.map((item, index) => {
           const offset = index - current;
           const isActive = offset === 0;
@@ -177,7 +203,7 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
                 className="pcar__card"
                 tabIndex={-1}
                 aria-label={isActive ? undefined : `Show ${item.title}`}
-                onClick={() => select(index)}
+                onClick={() => (isActive ? onActiveClick?.() : select(index))}
               >
                 {renderSlide(item, isActive)}
               </button>
@@ -192,6 +218,9 @@ export function PerspectiveCarousel<T extends PerspectiveCarouselItem>({
         </span>
         <span key={active.id} className="pcar__caption-text">
           {active.title}
+        </span>
+        <span className="pcar__count" aria-hidden="true">
+          {pad(current + 1)} <span className="pcar__count-of">/ {pad(items.length)}</span>
         </span>
       </p>
 

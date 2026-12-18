@@ -133,6 +133,8 @@ export class ParticleRenderer {
     this.buffers.forEach((buffer) => gl.deleteBuffer(buffer));
     gl.deleteTexture(this.texture);
     gl.deleteProgram(this.program);
+    // Give the context back (the page keeps at most two, effects/glBudget.ts).
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
   }
 
   private newBuffer(): WebGLBuffer {

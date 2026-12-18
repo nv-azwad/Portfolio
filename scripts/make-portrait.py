@@ -2,6 +2,7 @@
 Makes the About section's two portrait layers from one photo, once:
   public/assets/about/portrait.webp          the real photo (the layer seen through the lens)
   public/assets/about/portrait-tritone.webp  the same crop as a vivid tritone in the site palette
+  and an .avif of each (smaller; the page offers it first and falls back to the WebP)
 
 Usage (Pillow and NumPy; neither is a dependency of the site itself):
   python scripts/make-portrait.py                      # the photo chosen in SHIPPED below
@@ -19,12 +20,13 @@ from PIL import Image, ImageFilter, ImageOps
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PORTRAITS = {
-    # The owner's graduation photo (the shipped one, by the owner's choice). The crop leaves out
-    # the people on the left of the frame; the five groups of tiny distant figures at head height,
-    # which no crop can exclude, are retouched out by RETOUCH (the background beside each, copied
-    # over it).
+    # The owner's graduation photo (public/assets/profile/azwad-profile.jpeg), shipped again from
+    # 18 December 2026 by the owner's choice. The crop leaves out the people on the left of the
+    # frame; the five groups of tiny distant figures at head height, which no crop can exclude,
+    # are retouched out by RETOUCH (the background beside each, copied over it). The patches were
+    # placed for this exact file (same pixels as the earlier copy in _reference/photos).
     "graduation": {
-        "source": "_reference/photos/WhatsApp Image 2026-08-12 at 2.08.30 AM (1).jpeg",
+        "source": "public/assets/profile/azwad-profile.jpeg",
         "crop": (280, 620, 920, 1420),  # left, top, right, bottom in source pixels (4:5)
         "size": (640, 800),             # the crop's own resolution: never upscaled
         "face": (0.435, 0.255),         # the lens settles on the centre of the face (the nose)
@@ -38,12 +40,14 @@ PORTRAITS = {
         ],
         "sharpen": True,
     },
-    # The evening portrait from the old site: higher resolution, eyes visible, no bystanders.
+    # The evening portrait (public/assets/profile/azwad-profile.jpg), shipped until 18 December
+    # 2026: higher resolution, eyes visible, no bystanders, so no retouching. The
+    # crop gives the head a little room above it and keeps the lamp post on the right out of frame.
     "evening": {
         "source": "public/assets/profile/azwad-profile.jpg",
-        "crop": (1469, 2611, 3101, 4651),
+        "crop": (1469, 2480, 3101, 4520),
         "size": (800, 1000),
-        "face": (0.47, 0.225),
+        "face": (0.48, 0.29),
     },
 }
 SHIPPED = "graduation"
@@ -64,6 +68,8 @@ GAMMA = 1.45
 AMBER = "#f4a62a"
 AMBER_HOT = "#ffc35d"
 WEBP_QUALITY = 82
+# AVIF beside each WebP (the page offers AVIF first): about half the bytes at the same look.
+AVIF_QUALITY = 55
 # The retouch's feathered edge, and the gentle sharpening of a phone photo that is shown a
 # little larger than its own pixels on 2x screens.
 RETOUCH_FEATHER = 2.5
@@ -141,10 +147,14 @@ def main() -> None:
     real_path = os.path.join(args.out, "portrait.webp")
     tone_path = os.path.join(args.out, "portrait-tritone.webp")
     # Saved without metadata: no EXIF, no location, nothing but pixels.
+    tone = tritone(photo)
     photo.save(real_path, "WEBP", quality=WEBP_QUALITY, method=6)
-    tritone(photo).save(tone_path, "WEBP", quality=WEBP_QUALITY, method=6)
+    tone.save(tone_path, "WEBP", quality=WEBP_QUALITY, method=6)
+    avif_paths = [path[: -len(".webp")] + ".avif" for path in (real_path, tone_path)]
+    photo.save(avif_paths[0], "AVIF", quality=AVIF_QUALITY, speed=4)
+    tone.save(avif_paths[1], "AVIF", quality=AVIF_QUALITY, speed=4)
 
-    for path in (real_path, tone_path):
+    for path in (real_path, tone_path, *avif_paths):
         print(f"{path}: {spec['size'][0]}x{spec['size'][1]}, {os.path.getsize(path) / 1024:.0f} kB")
     print(f"face point: x {spec['face'][0]}, y {spec['face'][1]}")
 
