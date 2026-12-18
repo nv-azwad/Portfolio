@@ -1,0 +1,399 @@
+/*
+ * The site menu (SiteMenu.tsx), adapted from React Bits' Staggered Menu without gsap.
+ *
+ * Open: two pre-layers (orchid, then violet) slide in from the right 70 ms apart, then the
+ * panel; the items rise into place with a small rotation, 100 ms apart; the numbers fade in;
+ * the socials rise last. Close: everything slides out together in 320 ms, and the inner parts
+ * reset once it is gone. The timings are the original's gsap timeline, as transition delays.
+ *
+ * Panel colours: one token, --menu-dark in tokens.css. 0 is the champagne panel with ink text
+ * and amber accents; 1 is the deep indigo panel with champagne text and amber numbers.
+ */
+.smenu {
+  --menu-w: 100vw;
+  --out: cubic-bezier(0.165, 0.84, 0.44, 1);     /* gsap power4.out */
+  --soft-out: cubic-bezier(0.33, 1, 0.68, 1);    /* power2.out and power3.out */
+  --in: cubic-bezier(0.32, 0, 0.67, 0);          /* power3.in, the close */
+  --close: 320ms;
+  --panel-at: 150ms;                             /* after both pre-layers have started */
+  --items-at: 250ms;
+  --socials-at: 410ms;
+
+  --k: calc(var(--menu-dark, 0) * 100%);
+  --menu-bg: color-mix(in oklab, var(--champagne), color-mix(in oklab, var(--indigo) 72%, var(--deep)) var(--k));
+  --menu-ink: color-mix(in oklab, var(--night), var(--champagne) var(--k));
+  --menu-muted: color-mix(in oklab, color-mix(in oklab, var(--night) 72%, var(--champagne)), var(--champagne-muted) var(--k));
+  --menu-num: color-mix(in oklab, color-mix(in oklab, var(--night) 72%, var(--champagne)), var(--amber) var(--k));
+  --menu-focus: color-mix(in oklab, var(--indigo), var(--amber) var(--k));
+  --menu-line: color-mix(in oklab, rgb(26 26 31 / 0.14), rgb(240 217 181 / 0.14) var(--k));
+  --menu-current: color-mix(in oklab, var(--amber-deep), var(--amber) var(--k));
+
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear var(--close);
+}
+
+@media (min-width: 40rem) {
+  .smenu {
+    --menu-w: clamp(24rem, 40vw, 34rem);
+  }
+}
+
+.smenu[data-open] {
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
+/* Closed and done closing: out of the layout altogether (no cost on load). The links are still
+   in the page's HTML. */
+.smenu:not([data-mounted]) {
+  display: none;
+}
+
+/* The bar gives its children pointer events; the closed menu must not take any. */
+.nav__bar > .smenu:not([data-open]) {
+  pointer-events: none;
+}
+
+/* A dimming veil over the page: a click on it closes the menu. */
+.smenu__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--deep-rgb) / 0.55);
+  opacity: 0;
+  transition: opacity var(--close) var(--in);
+}
+
+.smenu[data-open] .smenu__scrim {
+  opacity: 1;
+  transition: opacity var(--duration-slow) var(--soft-out);
+}
+
+/* ---- Pre-layers and panel: off to the right, then in -------------------------------------- */
+.smenu__layers,
+.smenu__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--menu-w);
+}
+
+.smenu__layer {
+  position: absolute;
+  inset: 0;
+  background: var(--orchid);
+  transform: translateX(100%);
+  transition: transform var(--close) var(--in);
+}
+
+.smenu__layer + .smenu__layer {
+  background: var(--violet);
+}
+
+.smenu__panel {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--nav-h) + var(--space-4)) var(--space-4) var(--space-4);
+  background: var(--menu-bg);
+  color: var(--menu-ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+  transform: translateX(100%);
+  transition: transform var(--close) var(--in);
+  box-shadow: -24px 0 60px -30px rgb(8 8 12 / 0.6);
+}
+
+.smenu[data-open] .smenu__layer {
+  transform: none;
+  transition: transform 500ms var(--out) calc(var(--i) * 70ms);
+}
+
+.smenu[data-open] .smenu__panel {
+  transform: none;
+  transition: transform 650ms var(--out) var(--panel-at);
+}
+
+/* ---- Items: rise with a small turn, each in its own clipping line --------------------------- */
+.smenu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smenu__item {
+  overflow: hidden;
+  padding-block: 0.1em;
+}
+
+.smenu__link {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding-right: 2.25rem;
+  font-family: var(--font-display);
+  /* Sized to the panel (a container), so the longest item, "Send a message", fits on one line. */
+  font-size: clamp(2rem, 9cqi, 3.75rem);
+  line-height: 1;
+  letter-spacing: var(--tracking-head);
+  color: var(--menu-ink);
+  text-decoration: none;
+  transform: translateY(140%) rotate(10deg);
+  transform-origin: 0 100%;
+  transition: transform 0s linear var(--close);
+}
+
+.smenu[data-open] .smenu__link {
+  transform: none;
+  transition: transform 1000ms var(--out) calc(var(--items-at) + var(--i) * 100ms);
+}
+
+/* An amber line draws under the label on hover and focus. */
+.smenu__label {
+  position: relative;
+}
+
+.smenu__label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.06em;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--amber);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+
+.smenu__link:hover .smenu__label::after,
+.smenu__link:focus-visible .smenu__label::after {
+  transform: scaleX(1);
+  transition-duration: var(--duration-fast);
+}
+
+/* The section on screen: its line stays drawn and its number turns amber-dark. */
+.smenu__link[aria-current] .smenu__label::after {
+  transform: scaleX(1);
+}
+
+.smenu__link[aria-current] .smenu__num {
+  color: var(--menu-current);
+}
+
+/* "Send a message" opens a dialog rather than going to a section: a little apart from them. */
+.smenu__item--message {
+  margin-top: var(--space-1);
+}
+
+.smenu__num {
+  position: absolute;
+  top: 0.35em;
+  right: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--menu-num);
+  opacity: 0;
+  transition: opacity 0s linear var(--close);
+}
+
+.smenu[data-open] .smenu__num {
+  opacity: 1;
+  transition: opacity 600ms var(--soft-out) calc(var(--items-at) + 100ms + var(--i) * 80ms);
+}
+
+/* ---- Socials: at the foot of the panel ----------------------------------------------------- */
+.smenu__socials {
+  margin-top: auto;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--menu-line);
+}
+
+.smenu__socials-title {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  color: var(--menu-muted);
+  opacity: 0;
+  transition: opacity 0s linear var(--close);
+}
+
+.smenu[data-open] .smenu__socials-title {
+  opacity: 1;
+  transition: opacity 500ms var(--soft-out) var(--socials-at);
+}
+
+.smenu__socials-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smenu__socials-list li {
+  opacity: 0;
+  transform: translateY(25px);
+  transition: opacity 0s linear var(--close), transform 0s linear var(--close);
+}
+
+.smenu[data-open] .smenu__socials-list li {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 550ms var(--soft-out) calc(var(--socials-at) + 40ms + var(--i) * 80ms),
+    transform 550ms var(--soft-out) calc(var(--socials-at) + 40ms + var(--i) * 80ms);
+}
+
+.smenu__social {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: var(--weight-medium);
+  color: var(--menu-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.smenu__social:hover {
+  text-decoration-thickness: 3px;
+}
+
+.smenu__link:focus-visible,
+.smenu__social:focus-visible {
+  outline: 2px solid var(--menu-focus);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* ---- The button: Menu / Close, and a plus that turns into a cross -------------------------- */
+.smenu-toggle {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--tap);
+  padding-inline: 1.1rem 1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--ink);
+  font: var(--weight-medium) 0.9375rem/1 var(--font-body);
+  cursor: pointer;
+}
+
+.smenu-toggle:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.smenu-toggle__text {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.smenu-toggle__lines {
+  display: flex;
+  flex-direction: column;
+  transition: transform 350ms var(--ease-in-out);
+}
+
+.smenu-toggle__lines > span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.smenu-toggle[aria-expanded="true"] .smenu-toggle__lines {
+  transform: translateY(-1em);
+  transition: transform 570ms cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.smenu-toggle__icon {
+  position: relative;
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform 350ms var(--ease-in-out);
+}
+
+.smenu-toggle__icon > span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--amber);
+}
+
+.smenu-toggle__icon > span + span {
+  transform: rotate(90deg);
+}
+
+.smenu-toggle[aria-expanded="true"] .smenu-toggle__icon {
+  transform: rotate(225deg);
+  transition: transform 800ms cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* ---- The page while the menu is open -------------------------------------------------------- */
+:root[data-scroll-locked] {
+  overflow: hidden;
+  padding-right: var(--lock-gap, 0px);
+}
+
+:root[data-scroll-locked] .nav__bar {
+  padding-right: calc(var(--gutter) + var(--lock-gap, 0px));
+}
+
+/* Wider panels breathe more. */
+@media (min-width: 40rem) {
+  .smenu__panel {
+    padding: calc(var(--nav-h) + var(--space-6)) var(--space-6) var(--space-6);
+  }
+}
+
+/* The narrowest phones: the Menu capsule keeps only its icon so the bar's three pieces fit
+   (the button's name, "Menu" or "Close menu", is unchanged). */
+@media (max-width: 25.99rem) {
+  .smenu-toggle {
+    width: var(--tap);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .smenu-toggle__text {
+    display: none;
+  }
+}
+
+/* Reduced motion: the same states, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .smenu,
+  .smenu *,
+  .smenu-toggle,
+  .smenu-toggle * {
+    transition: none !important;
+  }
+}

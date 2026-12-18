@@ -1,0 +1,285 @@
+/*
+ * Design tokens: "amber light in an indigo night", colour pass 3 (light sources on a deep ground).
+ * Every colour, size, space, radius and timing on the site reads from here. Six brand colours
+ * (owner's palette v2, 2026-12-16, read from _reference/palette-reference-v2.png) and tints of
+ * them; no other hue. Proportions: about 60% deep ground, 25% indigo, 10% champagne text, under
+ * 5% amber. Contrast (WCAG 2.2), measured:
+ *   champagne on the deep ground 13.6:1, on indigo 9.6:1 · muted text 7.3:1, on indigo 5.2:1
+ *   orchid on the deep ground 5.3:1 (text OK), on indigo 3.8:1 (large text only)
+ *   amber on the deep ground 9.2:1 · night text on an amber button 8.5:1
+ *   slate violet on ground 3.3:1, on indigo 2.5:1: decoration and large shapes only, never text.
+ */
+:root {
+  /* ---- Brand ----------------------------------------------------------- */
+  --night: #1a1a1f;      /* near-black ink: the ground */
+  --indigo: #2d2b55;     /* deep indigo: raised surfaces, the nav capsules */
+  --violet: #6a5acd;     /* slate violet: glows, large shapes. Never text. */
+  --orchid: #a678b9;     /* orchid: hairlines, atmosphere, accent text on the ground */
+  --champagne: #f0d9b5;  /* champagne: the text */
+  --amber: #f4a62a;      /* amber: the action, focus, one highlight per view */
+
+  /* ---- Derived (mixes of the six, never a new hue) ------------------------ */
+  --indigo-raised: #39355b;    /* indigo, 6% toward champagne: chips, controls on indigo */
+  --champagne-muted: #b0a088;  /* champagne, 30% toward night: secondary text, 6.8:1 */
+  --amber-hover: #f3b34d;      /* amber, 25% toward champagne: a button's hover */
+  /* For the light Work variant (A) only: */
+  --champagne-light: #f5e4cb;  /* champagne, 30% toward white: the light ground */
+  --night-muted: #5c564f;      /* night, 35% toward champagne: muted text on it, 5.8:1 */
+  --amber-deep: #7e5c32;       /* amber, 50% toward night: accent text and marks on it, 4.9:1 */
+
+  /* ---- Roles --------------------------------------------------------------- */
+  --ground: var(--deep);
+  --ground-deep: var(--deep-2);
+  --raised: var(--indigo);
+  --raised-2: var(--indigo-raised);
+  --ink: var(--champagne);
+  --ink-muted: var(--champagne-muted);
+  --accent: var(--amber);
+  --accent-hover: var(--amber-hover);
+  --accent-ink: var(--night);          /* text on an amber fill */
+  --focus: var(--amber);
+  --line: rgb(240 217 181 / 0.12);
+  --line-strong: rgb(240 217 181 / 0.24);
+  --selection: rgb(166 120 185 / 0.45);
+
+
+  /* ---- Ground: a deep indigo-tinted dark ------------------------------------------
+     Indigo taken down to OKLCH L 0.19 (same hue, 283), so the lights pop against a blue-violet
+     black instead of a grey one. Night (#1a1a1f) stays for text on amber. Champagne on the
+     deep ground: 13.6:1; muted text: 7.3:1; orchid light: 7.2:1. */
+  --deep: #111027;
+  --deep-2: #0d0c20;           /* deeper still: the hero's floor, the footer */
+  --deep-rgb: 17 16 39;
+
+  /* ---- Colour intensity ------------------------------------------------------------
+     --pop is fixed at version B (0.68, picked 2026-12-16): the nav glass, button glows and
+     gradient rims. --light scales every light source below; 1 is "B-poppy", picked
+     2026-12-16. */
+  --pop: 0.68;
+  --light: 1;
+
+  /* ---- Site menu panel (layout/menu/siteMenu.css) ------------------------------------
+     The owner's pick, one line: 0 = champagne panel, ink text, amber accents (default);
+     1 = deep indigo panel, champagne text, amber numbers. */
+  --menu-dark: 0;
+
+  /* ---- Work section colour (projects/workTheme.css) ----------------------------------
+     The owner's pick, one line: 0 = B, the deep ground with amber and gold leading (default);
+     1 = A, a light champagne ground, night text, deep-amber accents. */
+  --work-light: 0;
+
+  /* ---- The colour journey (src/styles/journey.css) --------------------------------------
+     Each section after the hero has a dominant colour and a glow, all dark. Change a section's
+     colour or glow here; the scroll blends between them (static colours without scroll-driven
+     animation or with reduced motion). The glows are RGB triplets. */
+  --journey-about: color-mix(in oklab, var(--night) 70%, var(--deep-2));       /* ink */
+  --journey-about-glow: var(--violet-sat-rgb);                                 /* violet */
+  --journey-work: color-mix(in oklab, var(--champagne-light) calc(var(--work-light) * 100%), var(--deep));
+  --journey-work-glow: var(--amber-rgb);                                       /* amber (variant B) */
+  --journey-skills: color-mix(in oklab, var(--violet) 24%, var(--deep-2));     /* deep violet */
+  --journey-skills-glow: var(--orchid-rgb);                                    /* orchid */
+  --journey-contact: color-mix(in oklab, var(--indigo) 72%, var(--deep-2));    /* indigo */
+  --journey-contact-glow: var(--champagne-rgb);                                /* champagne */
+  --journey-footer: var(--deep-2);
+  /* Skills to Connect to the aurora (journey.css, end of file): the glow that opens behind
+     "Let's Connect" and the aurora's violet rising into the footer's ground. RGB triplets. */
+  --journey-connect-depth: var(--orchid-rgb);
+  --journey-footer-glow: var(--aurora-violet-rgb);
+
+  /* ---- The Skills heading's pressure letters (components/skills/pressure.css) ---------- */
+  --pressure-colour: var(--champagne);
+
+  /* ---- The aurora ending (components/ending/) -----------------------------------------
+     The owner's settings: colour 1 and colour 2 feed the shader; the three RGB triplets are
+     the static gradient shown before it draws, with reduced motion or without WebGL 2. */
+  --aurora-ground: #07061a;
+  --aurora-colour-1: #f7f7f7;
+  --aurora-colour-2: #e100ff;
+  --aurora-pink-rgb: 225 0 255;
+  --aurora-violet-rgb: 138 70 255;
+  --aurora-blue-rgb: 70 110 255;
+
+  /* Channels, so alpha can be scaled: rgb(var(--amber-rgb) / calc(0.4 * var(--light))). */
+  --night-rgb: 26 26 31;
+  --indigo-rgb: 45 43 85;
+  --violet-rgb: 106 90 205;
+  --orchid-rgb: 166 120 185;
+  --amber-rgb: 244 166 42;
+  --champagne-rgb: 240 217 181;
+
+  /* Lifted tints for light (OKLCH: same hue, higher lightness, chroma never above the
+     palette's own 0.17), so a hot core is brighter but never a new hue. */
+  --amber-core: #ffe3a2;       /* amber lifted to L 0.93: the white-hot centre */
+  --amber-hot: #ffc35d;        /* amber lifted to L 0.86 */
+  --violet-core: #e2ccfd;      /* violet-orchid hue 305, L 0.88 */
+  --violet-hot: #b995f6;       /* violet-orchid hue 300, L 0.74 */
+  --violet-sat: #8f6ce0;       /* violet toward orchid, hue 295, L 0.62, chroma 0.17 */
+  --orchid-bright: #d398e0;    /* orchid lifted to L 0.76 */
+  --amber-core-rgb: 255 227 162;
+  --violet-sat-rgb: 143 108 224;
+  --violet-core-rgb: 226 204 253;
+
+  /* Orchid, 30% toward champagne: orchid text on coloured fields (7.2:1 on the deep ground). */
+  --orchid-light: #bc95b8;
+  --accent-text: var(--orchid-light);
+
+  /* ---- Light sources -----------------------------------------------------------------
+     Not tints laid over the ground but lights: a hot core, a saturated middle and a fast
+     fall-off to nothing, painted as plain transparency (on these dark grounds it matches a
+     screen blend, which only the portrait lens still uses). The stops are close together
+     near the core and the colour stays one hue all the way out, so the fade passes through
+     a short band of dark amber instead of a wide muddy brown. Browsers with OKLab gradient
+     interpolation get it (see hero.css); the stops alone already keep it clean elsewhere. */
+  --light-amber: radial-gradient(
+    circle closest-side,
+    var(--amber-core) 0%,
+    var(--amber-hot) 10%,
+    rgb(var(--amber-rgb) / calc(0.9 * var(--light))) 22%,
+    rgb(var(--amber-rgb) / calc(0.34 * var(--light))) 42%,
+    rgb(var(--amber-rgb) / calc(0.08 * var(--light))) 68%,
+    rgb(var(--amber-rgb) / 0) 100%
+  );
+  --light-violet: radial-gradient(
+    circle closest-side,
+    var(--violet-core) 0%,
+    var(--violet-hot) 10%,
+    rgb(var(--violet-sat-rgb) / calc(0.92 * var(--light))) 24%,
+    rgb(var(--violet-sat-rgb) / calc(0.36 * var(--light))) 44%,
+    rgb(var(--violet-rgb) / calc(0.1 * var(--light))) 70%,
+    rgb(var(--violet-rgb) / 0) 100%
+  );
+  /* Thin horizontal flares through each core. */
+  --streak-amber: radial-gradient(
+    closest-side,
+    rgb(var(--amber-core-rgb) / calc(0.6 * var(--light))),
+    rgb(var(--amber-rgb) / calc(0.24 * var(--light))) 40%,
+    rgb(var(--amber-rgb) / 0)
+  );
+  --streak-violet: radial-gradient(
+    closest-side,
+    rgb(var(--violet-core-rgb) / calc(0.6 * var(--light))),
+    rgb(var(--violet-sat-rgb) / calc(0.26 * var(--light))) 40%,
+    rgb(var(--violet-sat-rgb) / 0)
+  );
+  /* The faint violet haze across the top of the hero, as in the reference. */
+  --haze-violet: radial-gradient(
+    70% 46% at 50% 0%,
+    rgb(var(--violet-rgb) / calc(0.2 * var(--light))),
+    rgb(var(--violet-rgb) / 0)
+  );
+
+  /* ---- The Work section's base surface (projects.css); the other sections take their
+     colours from the --journey-* tokens above (styles/journey.css). */
+  --surface-indigo:
+    radial-gradient(80% 60% at 50% 0%, rgb(var(--violet-sat-rgb) / calc(0.2 * var(--light))), rgb(var(--violet-rgb) / 0)),
+    var(--indigo);
+  /* A thin hairline between sections, brightest at its centre like a flare. */
+  --divider: radial-gradient(
+    closest-side,
+    rgb(var(--amber-core-rgb) / calc(0.85 * var(--light))),
+    rgb(var(--violet-sat-rgb) / calc(0.6 * var(--light))) 45%,
+    rgb(var(--violet-rgb) / 0)
+  );
+
+  /* Edges of light: rims, inner lines, gradient borders. */
+  --edge-gradient: linear-gradient(90deg, var(--violet), var(--orchid) 50%, var(--amber));
+  --rim-light: rgb(var(--violet-core-rgb) / calc(0.3 * var(--light)));
+
+  /* The amber action: a stronger light under it at rest and on hover. */
+  --button-glow: 0 10px 36px -8px rgb(var(--amber-rgb) / calc(1 * var(--pop)));
+  --button-glow-hover: 0 14px 48px -6px rgb(var(--amber-rgb) / calc(1.3 * var(--pop)));
+  --button-secondary-glow: 0 10px 32px -12px rgb(var(--orchid-rgb) / calc(0.8 * var(--pop)));
+
+  /* Text in gradient (the hero role): orchid light into amber, solid fallback. */
+  --gradient-text: linear-gradient(90deg, var(--orchid-light), var(--amber));
+  --gradient-text-fallback: var(--orchid-light);
+
+  /* Glass for the nav capsules: violet-tinted indigo over a blur. */
+  --glass: rgb(var(--indigo-rgb) / 0.62);
+  --glass-blur: blur(16px) saturate(150%);
+
+  /* Later sections read these. */
+  --carousel-glow: var(--light-violet);   /* a light source behind the active card */
+  /* Chip tones (see .chip in base.css): one per skill group, all from the palette. */
+  --tone-violet: var(--violet-sat-rgb);
+  --tone-orchid: 211 152 224;   /* orchid-bright */
+  --tone-amber: var(--amber-rgb);
+  --tone-champagne: 240 217 181;
+  --chip-ink: var(--champagne);
+  --lens-rim: var(--amber-hot);
+  --lens-rim-glow: 0 0 0 1.5px var(--amber-hot), 0 0 26px 2px rgb(var(--amber-rgb) / calc(0.55 * var(--light)));
+
+  /* Particles: champagne at rest; under the pointer and the sweep, bright orchid, then
+     amber, then a white-hot amber centre. */
+  --particle-core: var(--champagne);
+  --particle-mid: var(--orchid-bright);
+  --particle-hot: var(--amber);
+  --particle-white-hot: var(--amber-core);
+
+  /* Tap reveal (contact card): indigo and violet pixels lit from within, orchid twinkle,
+     amber flash. */
+  --tap-reveal-base: var(--deep);
+  --tap-reveal-1: #2d2b55;
+  --tap-reveal-2: #4a3f96;
+  --tap-reveal-3: var(--violet-sat);
+  --tap-reveal-flash: var(--amber-hot);
+  --tap-reveal-twinkle: var(--orchid-bright);
+}
+
+:root {
+  /* ---- Type ---------------------------------------------------------------- */
+  --font-display: "Gloock", "Gloock Fallback", ui-serif, Georgia, serif;
+  --font-body: "Hanken Grotesk", "Hanken Grotesk Fallback", ui-sans-serif, sans-serif;
+  /* Five sizes do all the work. */
+  --text-small: 0.875rem;                                   /* 14: meta, chips, captions */
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);  /* 17 to 19: running text */
+  --text-lead: clamp(1.25rem, 1.08rem + 0.75vw, 1.75rem);   /* 20 to 28: statements, project names */
+  --text-head: clamp(2.5rem, 1.35rem + 4.6vw, 5.5rem);      /* 40 to 88: section headings */
+  --text-display: clamp(4.75rem, 0.5rem + 17.5vw, 17rem);   /* the name, as a monument */
+  --leading-display: 0.86;
+  --leading-head: 0.98;
+  --leading-lead: 1.3;
+  --leading-body: 1.6;
+  --tracking-display: -0.035em;
+  --tracking-head: -0.02em;
+  --measure: 62ch;
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  /* ---- Space (8pt) --------------------------------------------------------- */
+  --space-1: 0.5rem;    /* 8 */
+  --space-2: 1rem;      /* 16 */
+  --space-3: 1.5rem;    /* 24 */
+  --space-4: 2rem;      /* 32 */
+  --space-6: 3rem;      /* 48 */
+  --space-8: 4rem;      /* 64 */
+  --space-12: 6rem;     /* 96 */
+  --gutter: clamp(1.25rem, 0.8rem + 1.8vw, 2.5rem);        /* 20 to 40: the page margin */
+  --section-y: clamp(6rem, 3.5rem + 9vw, 12rem);           /* 96 to 192: between sections */
+  --container: 84rem;   /* 1344 */
+  --nav-h: 4.5rem;      /* 72 */
+  --tap: 2.75rem;       /* 44: the smallest touch target */
+
+  /* ---- Shape ---------------------------------------------------------------- */
+  --radius: 0.75rem;     /* 12: media, panels, cards: the one radius */
+  --radius-pill: 999px;  /* buttons, chips, the controls pill */
+
+  /* ---- Motion (transitions.dev scale) -------------------------------------- */
+  --duration-stagger: 70ms;
+  --duration-quick: 150ms;   /* hover out, close */
+  --duration-fast: 250ms;    /* hover in, a control's state */
+  --duration-slow: 400ms;    /* a panel's change */
+  --duration-reveal: 700ms;  /* a section's parts rising into view */
+  --duration-slide: 800ms;   /* the carousel's turn */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --rise: 24px;              /* how far a part rises as it enters */
+
+  /* ---- Viewport height ------------------------------------------------------ */
+  /* Use calc(N * var(--svh)) for anything that sets a section's height, never vh or dvh.
+     On touch screens an inline script in index.html freezes these to px until the width
+     changes, so the browser's bars sliding never resize a section mid-scroll. */
+  --svh: 1svh;
+  --lvh: 1lvh;
+}

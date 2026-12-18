@@ -1,0 +1,53 @@
+/*
+ * The Work section's colour: its own warm turn in the page, set by one token, --work-light in
+ * tokens.css. 0 is variant B (default): the deep ground lit amber from above, gold heading,
+ * amber labels, chips and rims. 1 is variant A: a light champagne ground, night text and
+ * deep-amber accents (plain amber is too faint on it: 1.6:1). Every colour below is a mix of the
+ * two, weighted by the token, so nothing else changes. Measured contrast:
+ *   B: champagne 9.8:1, muted 5.3:1, amber 6.7:1, even at the hot centre of the amber light
+ *   A: night 13.9:1, muted 5.8:1, deep amber 4.9:1 (text) on the light ground
+ */
+.work {
+  --wl: calc(var(--work-light, 0) * 100%);
+  --ink: color-mix(in oklab, var(--night) var(--wl), var(--champagne));
+  --ink-muted: color-mix(in oklab, var(--night-muted) var(--wl), var(--champagne-muted));
+  --accent-text: color-mix(in oklab, var(--amber-deep) var(--wl), var(--amber));
+  --work-amber: color-mix(in oklab, var(--amber-deep) var(--wl), var(--amber));
+  --focus: var(--work-amber);
+  --chip-ink: var(--ink);
+  --chip-tone: var(--amber-rgb);
+  /* The violet lights and rims of the carousel turn amber. */
+  --violet-sat-rgb: var(--amber-rgb);
+  --violet-rgb: var(--amber-rgb);
+  --violet-core-rgb: var(--amber-core-rgb);
+  --carousel-glow: var(--light-amber);
+  background:
+    radial-gradient(
+      80% 55% at 50% 0%,
+      rgb(var(--amber-rgb) / calc((0.16 + 0.12 * var(--work-light, 0)) * var(--light))),
+      rgb(var(--amber-rgb) / 0)
+    ),
+    color-mix(in oklab, var(--champagne-light) var(--wl), var(--deep));
+}
+
+.work__title {
+  color: color-mix(in oklab, var(--night) var(--wl), var(--amber-hot));
+}
+
+.work .pcar__light {
+  opacity: calc(0.7 - 0.35 * var(--work-light, 0));
+}
+
+/* The code panels stay dark editors in both variants. */
+.work .pslide__code {
+  --ink: var(--champagne);
+  --ink-muted: var(--champagne-muted);
+}
+
+.work .pcar__controls {
+  background: color-mix(in oklab, rgb(var(--night-rgb) / 0.07) var(--wl), rgb(var(--deep-rgb) / 0.55));
+}
+
+.work .pdetail__link:hover {
+  color: color-mix(in oklab, var(--amber-deep) var(--wl), var(--amber-core));
+}

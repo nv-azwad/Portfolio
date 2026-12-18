@@ -1,0 +1,398 @@
+/*
+ * Hero: the name as a monument, then the role and one action.
+ * The name is sized from the hero's own width (container units) and never wraps. Measured in
+ * the browser with kerning and tracking: "Azwad Jilani" is 5.14em wide and "Azwad" (the wider
+ * word when they stack on phones) 2.83em. The divisors set it about 7% under full width, so
+ * it has air at both edges and its particles room to scatter.
+ */
+.hero {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: calc(100 * var(--svh));
+  padding: calc(var(--nav-h) + var(--space-2)) var(--gutter) var(--space-6);
+  overflow: clip;
+  --particle-bleed: 0.18em; /* must match BLEED_EM in ParticleName.tsx */
+}
+
+/* Light, all static and pure CSS, as in the reference: a deep blue-violet dark, a faint violet
+   haze across the top, and four small light sources at the edges, amber on the left and violet
+   on the right, each a hot core with a fast fall-off and a thin horizontal flare. They sit above
+   and below the name's band (--light-hi, --light-lo), so the centre stays dark and the name
+   readable. Their strength comes from --light in tokens.css. */
+.hero {
+  background:
+    var(--haze-violet),
+    linear-gradient(180deg, var(--deep) 40%, var(--deep-2));
+  --light-size: clamp(17rem, 34vw, 34rem);
+  --light-hi: 17%;
+  --light-lo: 90%;
+}
+
+@media (min-width: 40rem) {
+  .hero {
+    --light-lo: 84%;
+  }
+}
+
+.hero__lights {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.hero__light {
+  position: absolute;
+  width: calc(var(--light-size) * (0.6 + 0.4 * var(--light)) * 2.8);
+  height: calc(var(--light-size) * (0.6 + 0.4 * var(--light)));
+  translate: -50% -50%;
+  /* Plain transparency, no blend mode: on this dark ground it looks the same as screen
+     (checked by screenshot diff) and costs less to paint. */
+  background-repeat: no-repeat;
+  background-position: center;
+  /* The flare: full width, a few pixels tall; then the light: a circle the box's height. */
+  background-size: 100% max(4px, 0.9%), auto 100%;
+}
+
+.hero__light--amber {
+  left: 0;
+  background-image: var(--streak-amber), var(--light-amber);
+}
+
+.hero__light--violet {
+  left: 100%;
+  background-image: var(--streak-violet), var(--light-violet);
+}
+
+/* The light rays' source: a warm glow just above the top centre, champagne into amber. With the
+   rays (LightRays.tsx) it is where they start; without them it is the hero's top light. */
+.hero__source {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(70rem, 120vw);
+  height: min(26rem, 55vh);
+  translate: -50% -42%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--champagne-rgb) / calc(0.2 * var(--light))),
+    rgb(var(--amber-rgb) / calc(0.09 * var(--light))) 45%,
+    rgb(var(--amber-rgb) / 0) 100%
+  );
+}
+
+/* The rays sit over the CSS lights and under the name and everything else. */
+.hero__rays {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero__rays-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__light--lo { top: var(--light-lo); }
+.hero__light--hi { top: var(--light-hi); }
+
+/* The second light on each side is smaller and dimmer, so each view keeps one focal point:
+   amber low on the left, violet high on the right. */
+.hero__light--amber.hero__light--hi,
+.hero__light--violet.hero__light--lo {
+  scale: 0.62;
+  opacity: 0.6;
+}
+
+/* OKLab interpolation where supported: the hot core runs into the saturated middle without
+   passing through grey. */
+@supports (background-image: radial-gradient(in oklab, red, blue)) {
+  .hero__light--amber {
+    background-image: var(--streak-amber), radial-gradient(
+      in oklab circle closest-side,
+      var(--amber-core) 0%,
+      var(--amber-hot) 10%,
+      rgb(var(--amber-rgb) / calc(0.9 * var(--light))) 22%,
+      rgb(var(--amber-rgb) / calc(0.34 * var(--light))) 42%,
+      rgb(var(--amber-rgb) / calc(0.08 * var(--light))) 68%,
+      rgb(var(--amber-rgb) / 0) 100%
+    );
+  }
+
+  .hero__light--violet {
+    background-image: var(--streak-violet), radial-gradient(
+      in oklab circle closest-side,
+      var(--violet-core) 0%,
+      var(--violet-hot) 10%,
+      rgb(var(--violet-sat-rgb) / calc(0.92 * var(--light))) 24%,
+      rgb(var(--violet-sat-rgb) / calc(0.36 * var(--light))) 44%,
+      rgb(var(--violet-rgb) / calc(0.1 * var(--light))) 70%,
+      rgb(var(--violet-rgb) / 0) 100%
+    );
+  }
+}
+
+/* Name across the top; under it, the role on the left and the actions on the right. The h1
+   spans both rows as a subgrid, so the actions sit inside its grid without being part of it. */
+.hero__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.hero__title {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.hero__name {
+  position: relative;
+  display: block;
+  font-size: calc(100cqw / 3.08);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  touch-action: pan-y; /* a finger may stir the particles but always scrolls the page */
+}
+
+.hero__word {
+  display: block;
+  white-space: nowrap;
+}
+
+.hero__role {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-lead);
+  color: var(--gradient-text-fallback);
+  text-wrap: balance;
+}
+
+/* Orchid light into amber along each line (cloned per line, so a wrapped role on a phone
+   still reaches amber); solid orchid light where text clipping is missing. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero__role-text {
+    background: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+/* The name is positioned (for its particles) and Gloock's tall glyph box overflows its line
+   at display sizes, down over the role and the buttons; without this the name took their
+   clicks. Positioned later siblings paint and hit-test above it. */
+.hero__role,
+.hero__actions {
+  position: relative;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+/* ---- Particles -------------------------------------------------------------------- */
+.hero__particles {
+  position: absolute;
+  inset: calc(-1 * var(--particle-bleed));
+  pointer-events: none;
+}
+
+.hero__particles canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* When the particles have drawn their first frame, the text gives way as they form. It stays
+   in the DOM (and in the accessibility tree) the whole time. */
+.hero__word {
+  transition: opacity 900ms var(--ease-out);
+}
+
+.hero[data-particles="live"] .hero__word {
+  opacity: 0;
+}
+
+/* While the particles are drawing, the name is an image to play with, not text to select:
+   the normal arrow, no selection and no iOS callout. Only then: every plain-text fallback (no
+   script, reduced motion, no WebGL, a failure) keeps normal selection and the text cursor. The
+   h1 stays in the accessibility tree, and pointer events are untouched, so the particle hover
+   and the touch drag (pan-y) work as before. Scoped to the name, not the role or buttons. */
+.hero[data-particles="live"] .hero__name {
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---- Wider screens: one line, centred ---------------------------------------------- */
+@media (min-width: 40rem) {
+  .hero {
+    padding-top: calc(var(--nav-h) + var(--space-6));
+  }
+
+  .hero__stage {
+    width: max-content;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .hero__name {
+    font-size: calc(100cqw / 5.58);
+    white-space: nowrap;
+  }
+
+  .hero__word {
+    display: inline;
+  }
+
+  .hero__role {
+    padding-left: 0.1em;
+  }
+}
+
+/* ---- Desktop: the actions move up beside the role ------------------------------------
+   The h1 spans both rows as a subgrid, so the actions sit inside its grid without being
+   part of it. Below 60rem the row would be wider than the name, so they stay underneath. */
+@media (min-width: 60rem) {
+  .hero__stage {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-6);
+  }
+
+  .hero__title {
+    grid-column: 1 / -1;
+    grid-row: 1 / 3;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+  }
+
+  .hero__name {
+    grid-column: 1 / -1;
+  }
+
+  .hero__role {
+    grid-column: 1;
+    align-self: center;
+  }
+
+  .hero__actions {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+    align-self: center;
+  }
+}
+
+/* Portrait tablets: a full-height hero would float the name in a tall empty field, so the
+   hero takes most of the screen and lets the next section show beneath. */
+@media (min-width: 40rem) and (max-aspect-ratio: 5/6) {
+  .hero {
+    min-height: calc(70 * var(--svh));
+  }
+}
+
+/* ---- Scrolling out: the name settles into the nav's brand ------------------------------
+   Runs only where the browser has scroll-driven animation and reduced motion is off;
+   useNameSettle.ts then marks the root with data-name-settle and measures the vars used here.
+   On the root scroll from 0 to --settle-end the name, which rises with the page anyway, slides
+   sideways and shrinks into the brand's pill (transform only). First the particles fade and
+   the text returns under them; at the end the name dissolves into the pill and then the brand
+   text arrives (opacity only), one after the other so the two never show as a double. When the
+   name sits on two lines (phones, "stacked") it cannot match the one-line brand, so the move is
+   shorter: it fades well before it arrives. Everywhere else the hero behaves as before. */
+@property --settle-text {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.hero__settle-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* Where the name fades out, as shares of --settle-end (the brand's text follows in nav.css). */
+:root {
+  --settle-out-from: 0.8;
+  --settle-out-to: 0.95;
+}
+
+:root[data-name-settle="stacked"] {
+  --settle-out-from: 0.5;
+  --settle-out-to: 0.8;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-name-settle] .hero__name {
+      transform-origin: var(--settle-origin, 50% 50%);
+      animation:
+        hero-name-settle linear both,
+        hero-name-hand-over linear both,
+        hero-text-return linear both;
+      animation-timeline: scroll(root), scroll(root), scroll(root);
+      animation-range:
+        0px var(--settle-end),
+        calc(var(--settle-end) * var(--settle-out-from)) calc(var(--settle-end) * var(--settle-out-to)),
+        calc(var(--settle-end) * 0.06) calc(var(--settle-end) * 0.3);
+    }
+
+    :root[data-name-settle] .hero__particles {
+      animation: hero-particles-fade linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px calc(var(--settle-end) * 0.3);
+    }
+
+    /* While the particles show, the text waits under them; it returns as they fade. */
+    :root[data-name-settle] .hero[data-particles="live"] .hero__word {
+      opacity: var(--settle-text);
+    }
+  }
+}
+
+@keyframes hero-name-settle {
+  to {
+    transform: translateX(var(--settle-dx, 0px)) scale(var(--settle-scale, 1));
+  }
+}
+
+@keyframes hero-name-hand-over {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-text-return {
+  from {
+    --settle-text: 0;
+  }
+  to {
+    --settle-text: 1;
+  }
+}
+
+@keyframes hero-particles-fade {
+  to {
+    opacity: 0;
+  }
+}

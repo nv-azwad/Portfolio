@@ -1,0 +1,241 @@
+/*
+ * Tailwind's theme reads the tokens (tokens.css) and nothing else: its default palette,
+ * fonts and radii are cleared, so a utility can only ever produce a token's value.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-ground-deep: var(--ground-deep);
+  --color-raised: var(--raised);
+  --color-raised-2: var(--raised-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-hover: var(--accent-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+
+  --radius-*: initial;
+  --radius-card: var(--radius);
+  --radius-pill: var(--radius-pill);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+}
+
+@layer base {
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 100%;
+    line-height: var(--leading-body);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+    scroll-padding-top: var(--nav-h);
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: calc(100 * var(--svh));
+    font-size: var(--text-body);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--selection);
+    color: var(--ink);
+  }
+
+  /* One focus style everywhere: an amber ring with room to breathe. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* Inputs stay at 16px or more on touch screens, so iOS never zooms on focus. */
+  input, textarea, select {
+    font-size: max(16px, 1rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---- Shared pieces ------------------------------------------------------------------ */
+@layer components {
+  /* The primary button: an amber pill with its own soft amber light, night label (8.5:1).
+     Hover lifts it a little and brightens the light; focus adds a champagne ring outside the
+     amber, which an amber ring could not show; pressed, it gives a little. */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--tap);
+    padding-inline: 1.4rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: var(--button-glow);
+    font: var(--weight-strong) 1rem/1 var(--font-body);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-quick) var(--ease-out),
+      box-shadow var(--duration-quick) var(--ease-out),
+      transform var(--duration-quick) var(--ease-out);
+  }
+  .button:hover {
+    background: var(--accent-hover);
+    box-shadow: var(--button-glow-hover);
+    transform: translateY(-1px);
+    transition-duration: var(--duration-fast);
+  }
+  .button:focus-visible {
+    outline: 2px solid var(--champagne);
+    outline-offset: 3px;
+    box-shadow: var(--button-glow-hover);
+  }
+  .button:active {
+    transform: scale(0.97);
+  }
+
+  /* The secondary button: an orchid outline with a champagne label (the label must hold its
+     contrast over the hero's glows, which orchid alone did not); hover fills it with a faint
+     orchid field and light. */
+  .button--secondary {
+    background: transparent;
+    color: var(--champagne);
+    box-shadow: inset 0 0 0 1.5px var(--orchid);
+  }
+  .button--secondary:hover {
+    background: rgb(var(--orchid-rgb) / 0.14);
+    color: var(--champagne);
+    box-shadow: inset 0 0 0 1.5px var(--orchid-light), var(--button-secondary-glow);
+  }
+  .button--secondary:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--orchid-light), var(--button-secondary-glow);
+  }
+
+  /* A link in running text or beside a button: orchid tint, a fine underline that thickens. */
+  .text-link {
+    color: var(--accent-text);
+    font-weight: var(--weight-medium);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-thickness var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out);
+  }
+  .text-link:hover {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+
+  /* A chip: a small tinted capsule. --chip-tone (an "r g b" triple, set on it or any parent)
+     colours it; violet by default. */
+  .chip {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: rgb(var(--chip-tone, var(--violet-sat-rgb)) / calc(0.22 * var(--light)));
+    box-shadow: inset 0 0 0 1px rgb(var(--chip-tone, var(--violet-sat-rgb)) / 0.32);
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--chip-ink);
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: var(--space-1);
+    left: var(--space-1);
+    z-index: 30;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--accent-ink);
+    font-weight: var(--weight-strong);
+    text-decoration: none;
+    pointer-events: auto;
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+}
+
+/*
+ * Sections below the hero skip their layout and paint until they near the screen, which keeps
+ * the first load light. Each holds a measured estimate of its height meanwhile (phones and
+ * tablets, then from 60rem); "auto" then remembers its real height once it has rendered, so the
+ * page does not jump. The estimate is of the content only: a skipped section still adds its own
+ * padding around it, so the padding is taken off here. The text stays in the HTML: only drawing
+ * it waits.
+ */
+@layer base {
+  .about,
+  .work,
+  .skills,
+  .contact,
+  .footer {
+    --estimated-padding: calc(var(--section-y) * 2);
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--estimated-height) - var(--estimated-padding));
+  }
+
+  .footer { --estimated-padding: calc(var(--space-12) + var(--space-6)); }
+
+  .about { --estimated-height: 1750px; }
+  .work { --estimated-height: 1475px; }
+  .skills { --estimated-height: 1400px; }
+  .contact { --estimated-height: 1500px; }
+  .footer { --estimated-height: 320px; }
+
+  @media (min-width: 60rem) {
+    .about { --estimated-height: 1220px; }
+    .work { --estimated-height: 1500px; }
+    .skills { --estimated-height: 1156px; }
+    .contact { --estimated-height: 1042px; }
+    .footer { --estimated-height: 392px; }
+  }
+}

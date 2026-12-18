@@ -1,0 +1,270 @@
+/*
+ * The colour journey: every section after the hero has its own dominant colour and glow, all
+ * dark (tokens --journey-* in tokens.css). Hero: indigo with the amber light (hero.css). About:
+ * ink with a violet glow. Work: deep ink with amber (variant B). Skills: deep violet with orchid.
+ * Contact: indigo with a champagne glow. Footer: the deepest ink, with the aurora's violet rising
+ * into it from below, and then the aurora itself (components/ending/).
+ *
+ * Static first: each section paints its own colour, so with no scroll-driven animation, with
+ * reduced motion or without JavaScript the colours still change section by section.
+ *
+ * With scroll-driven animation (and no reduced-motion request) the sections turn transparent and
+ * a fixed stack of layers behind the page, one per section, carries the colour instead. Each
+ * layer fades in (opacity only) on its own section's view timeline as that section comes up the
+ * screen, so the whole screen's colour blends as you scroll, and blends back as you scroll up.
+ * Each layer's two glows drift up at different speeds (transform only) for a slow parallax.
+ * No layout changes, no scroll capture, nothing for script to do.
+ *
+ * Contrast: each glow's strength is the most it can take with muted text (champagne-muted)
+ * still at 4.6:1 or better at the glow's brightest point (About 0.3, Skills 0.2, Contact 0.1;
+ * Work 0.16 as measured in workTheme.css). Raise one only after re-measuring.
+ */
+
+/* ---- Static colours (every browser) ---------------------------------------------------- */
+.about {
+  background:
+    radial-gradient(55% 60% at 100% 8%, rgb(var(--journey-about-glow) / calc(0.3 * var(--light))), rgb(var(--journey-about-glow) / 0) 72%),
+    var(--journey-about);
+}
+
+.skills {
+  background:
+    radial-gradient(60% 50% at 0% 100%, rgb(var(--journey-skills-glow) / calc(0.2 * var(--light))), rgb(var(--journey-skills-glow) / 0) 72%),
+    var(--journey-skills);
+}
+
+.contact {
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgb(var(--journey-contact-glow) / calc(0.1 * var(--light))), rgb(var(--journey-contact-glow) / 0) 72%),
+    var(--journey-contact);
+}
+
+.footer {
+  background: var(--journey-footer);
+}
+
+.journey {
+  display: none;
+}
+
+/* ---- The blended journey --------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #root {
+      timeline-scope: --j-about, --j-work, --j-skills, --j-contact, --j-footer;
+    }
+
+    .about { view-timeline: --j-about block; }
+    .work { view-timeline: --j-work block; }
+    .skills { view-timeline: --j-skills block; }
+    .contact { view-timeline: --j-contact block; }
+    .footer { view-timeline: --j-footer block; }
+
+    :is(.about, .work, .skills, .contact, .footer) {
+      background: transparent;
+    }
+
+    .journey {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .journey__layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      animation: journey-in linear both;
+      animation-range: entry 0% entry 70%;
+    }
+
+    /* Two glows per layer, drifting up at different speeds as the section passes. */
+    .journey__layer::before,
+    .journey__layer::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      animation: linear both;
+      animation-timeline: inherit;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .journey__layer::before {
+      animation-name: journey-drift-near;
+    }
+
+    .journey__layer::after {
+      animation-name: journey-drift-far;
+    }
+
+    .journey__layer--about {
+      background: var(--journey-about);
+      animation-timeline: --j-about;
+    }
+
+    .journey__layer--about::before {
+      inset: -10% -25% 30% 45%;
+      background: radial-gradient(closest-side, rgb(var(--journey-about-glow) / calc(0.3 * var(--light))), rgb(var(--journey-about-glow) / 0));
+    }
+
+    .journey__layer--about::after {
+      inset: 60% 55% -30% -20%;
+      background: radial-gradient(closest-side, rgb(var(--amber-rgb) / calc(0.14 * var(--light))), rgb(var(--amber-rgb) / 0));
+    }
+
+    .journey__layer--work {
+      background: var(--journey-work);
+      animation-timeline: --j-work;
+    }
+
+    .journey__layer--work::before {
+      inset: -30% 10% 45% 10%;
+      background: radial-gradient(closest-side, rgb(var(--journey-work-glow) / calc((0.16 + 0.12 * var(--work-light)) * var(--light))), rgb(var(--journey-work-glow) / 0));
+    }
+
+    .journey__layer--work::after {
+      inset: 55% -20% -35% 50%;
+      background: radial-gradient(closest-side, rgb(var(--amber-core-rgb) / calc(0.08 * var(--light))), rgb(var(--amber-core-rgb) / 0));
+    }
+
+    .journey__layer--skills {
+      background: var(--journey-skills);
+      animation-timeline: --j-skills;
+    }
+
+    .journey__layer--skills::before {
+      inset: 45% 40% -25% -25%;
+      background: radial-gradient(closest-side, rgb(var(--journey-skills-glow) / calc(0.2 * var(--light))), rgb(var(--journey-skills-glow) / 0));
+    }
+
+    .journey__layer--skills::after {
+      inset: -15% -20% 50% 55%;
+      background: radial-gradient(closest-side, rgb(var(--violet-sat-rgb) / calc(0.2 * var(--light))), rgb(var(--violet-sat-rgb) / 0));
+    }
+
+    .journey__layer--contact {
+      background: var(--journey-contact);
+      animation-timeline: --j-contact;
+    }
+
+    .journey__layer--contact::before {
+      inset: -25% 15% 50% 15%;
+      background: radial-gradient(closest-side, rgb(var(--journey-contact-glow) / calc(0.1 * var(--light))), rgb(var(--journey-contact-glow) / 0));
+    }
+
+    .journey__layer--contact::after {
+      inset: 50% 50% -30% -15%;
+      background: radial-gradient(closest-side, rgb(var(--orchid-rgb) / calc(0.14 * var(--light))), rgb(var(--orchid-rgb) / 0));
+    }
+
+    .journey__layer--footer {
+      background: var(--journey-footer);
+      animation-timeline: --j-footer;
+      animation-range: entry 0% entry 100%;
+    }
+
+    /* The aurora's violet comes up from below as the footer arrives, before the aurora does. */
+    .journey__layer--footer::after {
+      inset: 55% -10% -45%;
+      background: radial-gradient(closest-side, rgb(var(--journey-footer-glow) / calc(0.16 * var(--light))), rgb(var(--journey-footer-glow) / 0));
+    }
+
+    /* Contact to footer: the footer's content rises in a touch behind its ground. */
+    .footer__inner {
+      overflow-anchor: none;
+      animation: journey-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes journey-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes journey-drift-near {
+  from {
+    transform: translate3d(0, 14vh, 0);
+  }
+  to {
+    transform: translate3d(0, -14vh, 0);
+  }
+}
+
+@keyframes journey-drift-far {
+  from {
+    transform: translate3d(0, 30vh, 0);
+  }
+  to {
+    transform: translate3d(0, -30vh, 0);
+  }
+}
+
+@keyframes journey-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+}
+
+/* ---- Skills to Connect to the aurora (round 10) -------------------------------------------
+   Depth behind the Connect title: a glow (orchid into champagne) opens and settles as the
+   heading rises, under the echo title's own entrance (contact/echo). The aurora band's sky
+   rises a little and brightens as the band comes up. Transform and opacity only; both finish
+   inside their element's entry, so #contact still lands on the finished state, and neither
+   is in the layout. Colours: --journey-connect-depth and --journey-footer-glow (tokens.css).
+   Contrast: the glow peaks at 0.14 behind the title (champagne) and fades out well before the
+   lead and availability lines. */
+.contact__head {
+  position: relative;
+  isolation: isolate;
+}
+
+.contact__head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 0;
+  width: min(56rem, 120%);
+  aspect-ratio: 2 / 1;
+  translate: -50% -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--journey-connect-depth) / calc(0.14 * var(--light))), rgb(var(--champagne-rgb) / calc(0.05 * var(--light))) 55%, rgb(var(--champagne-rgb) / 0));
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .contact__head::before {
+      animation: depth-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .ending__sky {
+      animation: sky-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@keyframes depth-open {
+  from { opacity: 0; scale: 0.55; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes sky-rise {
+  from { opacity: 0.35; translate: 0 12%; }
+  to { opacity: 1; translate: 0 0; }
+}
